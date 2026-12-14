@@ -1,5 +1,7 @@
 //! `momcozy-desktop`: setup assistant, VLC viewer and per-camera bridge
 //! (port of `bridge/main.go` and `bridge/cmd/root.go`, desktop commands only).
+// The app runs in a browser window; Windows opens no console for it.
+#![cfg_attr(windows, windows_subsystem = "windows")]
 mod desktop;
 mod gojson;
 mod platform;
@@ -236,10 +238,35 @@ fn execute(args: Vec<OsString>) -> bool {
     }
 }
 
+/// Command-line use on Windows: print to the terminal that started us.
+/// The setup helper and camera bridges keep their redirected output.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn attach_parent_console(args: &[OsString]) {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn AttachConsole(process_id: u32) -> i32;
+    }
+    const ATTACH_PARENT_PROCESS: u32 = u32::MAX;
+    let child_mode = args.get(1).is_some_and(|a| {
+        a == "setup-helper"
+            || a == "direct"
+            || a.to_string_lossy().to_lowercase().ends_with(".json")
+    });
+    if args.len() > 1 && !child_mode {
+        // SAFETY: plain Win32 call without pointers; failure leaves no console.
+        unsafe {
+            AttachConsole(ATTACH_PARENT_PROCESS);
+        }
+    }
+}
+
 fn main() {
     let mut args: Vec<OsString> = std::env::args_os().collect();
+    #[cfg(windows)]
+    attach_parent_console(&args);
     if args.len() == 1 {
-        args.push(wizard::command_for_dir(&default_data_dir()).into());
+        args.push("setup".into());
     }
     expand_config_argument(&mut args);
     if !execute(args) {

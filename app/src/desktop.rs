@@ -1,10 +1,11 @@
 //! Supervises local camera bridges (port of `bridge/cmd/desktop`).
+use std::collections::VecDeque;
 use std::fs;
 use std::io::Write;
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::{Arc, Condvar, Mutex, OnceLock};
+use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
 use crate::platform;
@@ -196,7 +197,7 @@ impl Cancel {
         wake.notify_all();
     }
     /// Sleep up to `d`; returns true when cancelled.
-    fn sleep(&self, d: Duration) -> bool {
+    pub fn sleep(&self, d: Duration) -> bool {
         let (flag, wake) = &*self.0;
         let Ok(guard) = flag.lock() else { return true };
         match wake.wait_timeout_while(guard, d, |cancelled| !*cancelled) {
@@ -327,6 +328,190 @@ impl Drop for Children {
     }
 }
 
+struct Log {
+    first: u64,
+    lines: VecDeque<String>,
+}
+
+/// The in-app log: what used to appear only in the terminal window.
+static LOG: Mutex<Log> = Mutex::new(Log {
+    first: 0,
+    lines: VecDeque::new(),
+});
+const LOG_LINES: usize = 500;
+
+/// Print `line` to stderr and keep it for the app window.
+pub fn log(line: impl Into<String>) {
+    let line = line.into();
+    eprintln!("{line}");
+    let mut log = LOG.lock().unwrap_or_else(PoisonError::into_inner);
+    log.lines.push_back(line);
+    if log.lines.len() > LOG_LINES {
+        log.lines.pop_front();
+        log.first += 1;
+    }
+}
+
+/// Log lines from sequence number `since` on, and the next sequence number.
+pub fn log_since(since: u64) -> (Vec<String>, u64) {
+    let log = LOG.lock().unwrap_or_else(PoisonError::into_inner);
+    let skip = usize::try_from(since.saturating_sub(log.first)).unwrap_or(usize::MAX);
+    let next = log.first + log.lines.len() as u64;
+    (log.lines.iter().skip(skip).cloned().collect(), next)
+}
+
+fn check_player_config(cam: &Camera) -> Result<(), String> {
+    let lan = !cam.host.is_empty() && cam.host != "127.0.0.1" && cam.host != "::1";
+    if cam.authenticated || lan {
+        return Err("authenticated or LAN configurations require --no-player; enter RTSP credentials directly in your player".into());
+    }
+    Ok(())
+}
+
+fn stream_url(cam: &Camera) -> String {
+    format!(
+        "rtsp://{}/{}",
+        join_host_port(local_host(&cam.host), cam.port),
+        cam.name
+    )
+}
+
+fn spawn_player(player: &Path, cam: &Camera, url: &str) -> Result<(), String> {
+    let mut vlc = Command::new(player);
+    // macOS VLC has no --no-one-instance and exits on unknown options;
+    // each process started from the bundle binary is its own instance.
+    if !cfg!(target_os = "macos") {
+        vlc.arg("--no-one-instance");
+    }
+    vlc.args(["--rtsp-tcp", "--network-caching=500"])
+        .arg(format!("--meta-title={}", cam.name))
+        .arg(url);
+    let mut process = vlc
+        .spawn()
+        .map_err(|_| "cannot launch VLC; try --no-player".to_string())?;
+    std::thread::spawn(move || {
+        let _ = process.wait();
+    });
+    Ok(())
+}
+
+/// Camera bridges started on demand from the app window.
+#[derive(Default)]
+pub struct Viewer {
+    bridges: Mutex<Vec<(String, ChildBridge)>>,
+    opening: Mutex<()>,
+}
+
+impl Viewer {
+    /// Names of the running bridges; logs and forgets the ones that stopped.
+    pub fn running(&self) -> Vec<String> {
+        let mut bridges = self.bridges.lock().unwrap_or_else(PoisonError::into_inner);
+        bridges.retain(|(name, child)| {
+            let exited = child.exited();
+            if exited {
+                log(format!(
+                    "{name}: camera bridge stopped; inspect private logs and refresh the session if needed"
+                ));
+            }
+            !exited
+        });
+        bridges.iter().map(|(name, _)| name.clone()).collect()
+    }
+
+    /// Stop every bridge, after a running `open` has returned.
+    pub fn stop_all(&self) {
+        let _serial = self.opening.lock().unwrap_or_else(PoisonError::into_inner);
+        let stopped: Vec<_> = self
+            .bridges
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .drain(..)
+            .collect();
+        for (_, child) in stopped {
+            child.stop();
+        }
+    }
+
+    /// Start the bridges of the cameras at `which` (0-based; `None`: all)
+    /// unless they run, and open each camera in VLC. A camera that fails is
+    /// logged and the others are still tried.
+    pub fn open(&self, ctx: &Cancel, dir: &Path, which: Option<&[usize]>) -> Result<(), String> {
+        let _serial = self.opening.lock().unwrap_or_else(PoisonError::into_inner);
+        if ctx.sleep(Duration::ZERO) {
+            return Ok(());
+        }
+        let cameras = load_cameras(dir)?;
+        let all: Vec<usize> = (0..cameras.len()).collect();
+        let player = find_player().ok_or_else(|| "install VLC".to_string())?;
+        let exe =
+            std::env::current_exe().map_err(|_| "cannot locate viewer executable".to_string())?;
+        for &index in which.unwrap_or(&all) {
+            if ctx.sleep(Duration::ZERO) {
+                return Ok(());
+            }
+            let Some(cam) = cameras.get(index) else {
+                log(format!("Error: camera {} is not configured", index + 1));
+                continue;
+            };
+            match self.open_one(ctx, &exe, &player, dir, cam) {
+                Ok(true) => {}
+                Ok(false) => return Ok(()),
+                Err(e) => log(format!("Error: {}: {e}", cam.name)),
+            }
+        }
+        Ok(())
+    }
+
+    /// Returns false when cancelled.
+    fn open_one(
+        &self,
+        ctx: &Cancel,
+        exe: &Path,
+        player: &Path,
+        dir: &Path,
+        cam: &Camera,
+    ) -> Result<bool, String> {
+        check_player_config(cam)?;
+        if !self.running().contains(&cam.name) {
+            if port_ready(&cam.host, cam.port) {
+                return Err(format!(
+                    "local port {} is in use; stop the other viewer first",
+                    cam.port
+                ));
+            }
+            log(format!("{}: connecting to the camera …", cam.name));
+            let mut started = Children(vec![start_child(exe, cam, dir)?]);
+            match wait_ready(
+                ctx,
+                &started.0[0],
+                &cam.host,
+                cam.port,
+                Duration::from_secs(45),
+            ) {
+                Ok(()) => {}
+                Err(ReadyError::Cancelled) => return Ok(false),
+                Err(ReadyError::Failed(e)) => return Err(e),
+            }
+            if let Some(child) = started.0.pop() {
+                self.bridges
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push((cam.name.clone(), child));
+            }
+        }
+        let url = stream_url(cam);
+        spawn_player(player, cam, &url)?;
+        log(format!("{}: {url} opened in VLC", cam.name));
+        Ok(true)
+    }
+}
+
+impl Drop for Viewer {
+    fn drop(&mut self) {
+        self.stop_all();
+    }
+}
+
 pub fn run(
     ctx: &Cancel,
     dir: &Path,
@@ -335,11 +520,8 @@ pub fn run(
     out: &mut dyn Write,
 ) -> Result<(), String> {
     let cameras = load_cameras(dir)?;
-    for cam in &cameras {
-        let lan = !cam.host.is_empty() && cam.host != "127.0.0.1" && cam.host != "::1";
-        if !no_player && (cam.authenticated || lan) {
-            return Err("authenticated or LAN configurations require --no-player; enter RTSP credentials directly in your player".into());
-        }
+    if !no_player {
+        cameras.iter().try_for_each(check_player_config)?;
     }
     let player = if no_player {
         None
@@ -364,28 +546,10 @@ pub fn run(
             Err(ReadyError::Cancelled) => return Ok(()),
             Err(ReadyError::Failed(e)) => return Err(e),
         }
-        let url = format!(
-            "rtsp://{}/{}",
-            join_host_port(local_host(&cam.host), cam.port),
-            cam.name
-        );
+        let url = stream_url(cam);
         let _ = writeln!(out, "{}: {}", cam.name, url);
         if let Some(player) = &player {
-            let mut vlc = Command::new(player);
-            // macOS VLC has no --no-one-instance and exits on unknown options;
-            // each process started from the bundle binary is its own instance.
-            if !cfg!(target_os = "macos") {
-                vlc.arg("--no-one-instance");
-            }
-            vlc.args(["--rtsp-tcp", "--network-caching=500"])
-                .arg(format!("--meta-title={}", cam.name))
-                .arg(&url);
-            let mut process = vlc
-                .spawn()
-                .map_err(|_| "cannot launch VLC; try --no-player".to_string())?;
-            std::thread::spawn(move || {
-                let _ = process.wait();
-            });
+            spawn_player(player, cam, &url)?;
         }
     }
     let _ = writeln!(

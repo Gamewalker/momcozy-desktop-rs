@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, Request, State};
@@ -77,8 +77,12 @@ struct Operation {
 #[derive(Default)]
 struct WizardState {
     ready_dir: String,
-    launch: bool,
+    /// The folder the camera buttons use once a new setup was launched.
+    active_dir: String,
 }
+
+/// The app stops when its window has not polled for this long.
+const IDLE_LIMIT: Duration = Duration::from_secs(2 * 60);
 
 pub struct Server {
     token: String,
@@ -88,6 +92,9 @@ pub struct Server {
     shutdown: CancellationToken,
     state: Mutex<WizardState>,
     operation: Mutex<Option<Operation>>,
+    viewer: Arc<desktop::Viewer>,
+    stop: desktop::Cancel,
+    last_seen: Mutex<Instant>,
 }
 
 fn fail(code: &str, message: &str) -> Value {
@@ -175,7 +182,63 @@ impl Server {
             shutdown,
             state: Mutex::new(WizardState::default()),
             operation: Mutex::new(None),
+            viewer: Arc::default(),
+            stop: desktop::Cancel::default(),
+            last_seen: Mutex::new(Instant::now()),
         }
+    }
+
+    fn touch(&self) {
+        if let Ok(mut seen) = self.last_seen.lock() {
+            *seen = Instant::now();
+        }
+    }
+
+    fn idle(&self) -> bool {
+        self.last_seen
+            .lock()
+            .map_or(true, |seen| seen.elapsed() > IDLE_LIMIT)
+    }
+
+    /// The configuration the camera buttons use: the last completed setup,
+    /// else the data directory.
+    fn viewer_dir(&self) -> String {
+        match self.state.lock() {
+            Ok(state) if !state.active_dir.is_empty() => state.active_dir.clone(),
+            _ => self.data_dir.clone(),
+        }
+    }
+
+    /// Open cameras in the background; progress and errors go to the log.
+    fn open_cameras(&self, dir: String, which: Option<Vec<usize>>, restart: bool) {
+        let (viewer, stop) = (self.viewer.clone(), self.stop.clone());
+        std::thread::spawn(move || {
+            if restart {
+                viewer.stop_all();
+            }
+            if let Err(e) = viewer.open(&stop, Path::new(&dir), which.as_deref()) {
+                desktop::log(format!("Error: {e}"));
+            }
+        });
+    }
+
+    fn app_state(&self, since: u64) -> Value {
+        let dir = self.viewer_dir();
+        let (cameras, error) = match desktop::load_cameras(Path::new(&dir)) {
+            Ok(cameras) => (cameras.into_iter().map(|c| c.name).collect(), None),
+            Err(e) => (Vec::new(), Some(e)),
+        };
+        let (log, next) = desktop::log_since(since);
+        json!({
+            "ok": true,
+            "configured": command_for_dir(Path::new(&dir)) == "desktop",
+            "dataDir": dir,
+            "cameras": cameras,
+            "error": error,
+            "running": self.viewer.running(),
+            "log": log,
+            "next": next,
+        })
     }
 
     fn begin_operation(self: &Arc<Self>) -> Option<(OpCtx, Finish)> {
@@ -246,6 +309,7 @@ impl Server {
             .into_owned();
         let base = format!("/{}/", self.token);
         if path == base && request.method() == Method::GET {
+            self.touch();
             let mut response = render_page(&self.token, &self.data_dir).into_response();
             response.headers_mut().insert(
                 header::CONTENT_TYPE,
@@ -272,6 +336,7 @@ impl Server {
         if header_value("origin") != self.origin || header_value("x-setup-token") != self.token {
             return http_error(StatusCode::FORBIDDEN, "Invalid setup request");
         }
+        self.touch();
         let content_type = header_value("content-type");
         if (is_api && !content_type.starts_with("application/json"))
             || (is_upload && !content_type.starts_with("multipart/form-data"))
@@ -304,13 +369,33 @@ impl Server {
             let cancelled = self.cancel_operation().await;
             return write_json(&json!({"ok": true, "cancelled": cancelled}));
         }
-        let Some((ctx, _finish)) = self.begin_operation() else {
-            return busy();
-        };
+        if command == "state" {
+            let since = input.get("since").and_then(Value::as_u64).unwrap_or(0);
+            return write_json(&self.app_state(since));
+        }
+        if command == "open" {
+            let which = input
+                .get("cameras")
+                .and_then(Value::as_array)
+                .and_then(|list| {
+                    list.iter()
+                        .map(|i| i.as_u64().and_then(|i| usize::try_from(i).ok()))
+                        .collect::<Option<Vec<usize>>>()
+                });
+            let Some(which) = which.filter(|w| !w.is_empty() && w.iter().all(|&i| i < 64)) else {
+                return http_error(StatusCode::BAD_REQUEST, "Invalid cameras");
+            };
+            self.open_cameras(self.viewer_dir(), Some(which), false);
+            return write_json(&json!({"ok": true}));
+        }
         if command == "close" {
+            // Shutdown also cancels a running setup operation.
             self.shutdown.cancel();
             return write_json(&json!({"ok": true}));
         }
+        let Some((ctx, _finish)) = self.begin_operation() else {
+            return busy();
+        };
         if command == "launch" {
             let Ok(mut state) = self.state.lock() else {
                 return write_json(&fail("setup_failed", "Setup state unavailable."));
@@ -318,9 +403,11 @@ impl Server {
             if state.ready_dir.is_empty() {
                 return write_json(&json!({"ok": false, "message": "Complete setup first."}));
             }
-            state.launch = true;
+            let dir = state.ready_dir.clone();
+            state.active_dir.clone_from(&dir);
             drop(state);
-            self.shutdown.cancel();
+            // A new configuration replaces the bridges of the previous one.
+            self.open_cameras(dir, None, true);
             return write_json(&json!({"ok": true}));
         }
         if input
@@ -485,11 +572,6 @@ impl Server {
         );
         invoke_helper(ctx, &self.helper, &Value::Object(input)).await
     }
-
-    fn launch_request(&self) -> Option<String> {
-        let state = self.state.lock().ok()?;
-        state.launch.then(|| state.ready_dir.clone())
-    }
 }
 
 /// Releases the operation slot (Go's `finish`), also when the request is dropped.
@@ -598,10 +680,10 @@ pub async fn invoke_helper(ctx: &OpCtx, helper: &Helper, input: &Value) -> Value
     }
     let wait_failed = overflow || ctx.token.is_cancelled() || !status.is_some_and(|s| s.success());
     if wait_failed {
-        eprintln!(
+        desktop::log(format!(
             "Momcozy setup helper ended unexpectedly: {}",
             describe(status.as_ref(), overflow)
-        );
+        ));
         if ctx.token.is_cancelled() {
             if ctx.timed_out.load(Ordering::SeqCst) {
                 return fail(
@@ -614,12 +696,12 @@ pub async fn invoke_helper(ctx: &OpCtx, helper: &Helper, input: &Value) -> Value
         if status.is_some_and(|s| s.code().is_none()) {
             return fail(
                 "helper_terminated",
-                "The setup helper was terminated unexpectedly, usually because the system ran out of memory. Check the program window.",
+                "The setup helper was terminated unexpectedly, usually because the system ran out of memory. Check the log.",
             );
         }
         return fail(
             "helper_failed",
-            "The setup helper stopped before it could return an error. Check the program window.",
+            "The setup helper stopped before it could return an error. Check the log.",
         );
     }
     fail(
@@ -680,12 +762,8 @@ async fn handle(State(server): State<Arc<Server>>, request: Request) -> Response
     server.serve(request).await
 }
 
-/// The `setup` command (port of setupwizard `run`).
-pub async fn run(
-    helper: Helper,
-    data_dir: PathBuf,
-    no_browser: bool,
-) -> Result<Option<PathBuf>, String> {
+/// The app: setup assistant, camera buttons and log in one browser window.
+pub async fn run(helper: Helper, data_dir: PathBuf, no_browser: bool) -> Result<(), String> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
         .map_err(|e| e.to_string())?;
@@ -706,6 +784,7 @@ pub async fn run(
         .with_state(server.clone());
     let url = format!("{origin}/{token}/");
     println!("Open camera setup: {url}");
+    desktop::log("Momcozy Desktop started. Keep this window open; closing it stops the cameras.");
     if !no_browser {
         // Serve while the launcher runs: xdg-open may only return with the browser.
         std::thread::spawn(move || {
@@ -714,10 +793,29 @@ pub async fn run(
             }
         });
     }
-    let timeout = shutdown.clone();
+    // Ctrl+C in a terminal and the window's Quit button end the app alike.
+    let interrupt = desktop::interrupt_context();
+    // Stop camera starts as soon as shutdown begins, not after requests drain.
+    let (stop_cameras, stopping) = (server.stop.clone(), shutdown.clone());
     tokio::spawn(async move {
-        tokio::time::sleep(Duration::from_secs(30 * 60)).await;
-        timeout.cancel();
+        stopping.cancelled().await;
+        stop_cameras.cancel();
+    });
+    let on_interrupt = shutdown.clone();
+    std::thread::spawn(move || {
+        while !interrupt.sleep(Duration::from_secs(3600)) {}
+        on_interrupt.cancel();
+    });
+    let (watched, idle) = (server.clone(), shutdown.clone());
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(Duration::from_secs(10)).await;
+            if watched.idle() {
+                println!("The app window was closed; stopping.");
+                idle.cancel();
+                return;
+            }
+        }
     });
     let graceful = shutdown.clone();
     let serving = axum::serve(listener, app)
@@ -729,10 +827,13 @@ pub async fn run(
             let _ = tokio::time::timeout(Duration::from_secs(2), &mut serving).await;
         }
     }
-    Ok(server.launch_request().map(PathBuf::from))
+    let viewer = server.viewer.clone();
+    tokio::task::spawn_blocking(move || viewer.stop_all())
+        .await
+        .map_err(|e| e.to_string())
 }
 
-/// `setup` command entry: serve the wizard, then start the cameras if requested.
+/// `setup` command entry: serve the app until it is closed.
 pub fn command(data_dir: &Path, no_browser: bool) -> bool {
     let Ok(dir) = desktop::absolute(data_dir) else {
         return false;
@@ -741,14 +842,9 @@ pub fn command(data_dir: &Path, no_browser: bool) -> bool {
         Ok(runtime) => runtime,
         Err(_) => return false,
     };
-    match runtime.block_on(run(Helper::bundled(), dir, no_browser)) {
-        Ok(Some(ready_dir)) => {
-            drop(runtime);
-            desktop::command(&ready_dir, false, 0)
-        }
-        Ok(None) => true,
-        Err(_) => false,
-    }
+    runtime
+        .block_on(run(Helper::bundled(), dir, no_browser))
+        .is_ok()
 }
 
 /// Go's `commandForDir`: existing or damaged configurations stay in desktop mode.
@@ -887,6 +983,51 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn camera_buttons_report_through_the_log() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let s = server(no_helper(), &dir.path().to_string_lossy());
+        let state = |since: u64| {
+            api(
+                "127.0.0.1:12345",
+                ORIGIN,
+                "secret",
+                &format!(r#"{{"command":"state","since":{since}}}"#),
+            )
+        };
+        let (status, body) = send(&s, state(0)).await;
+        assert_eq!(status, StatusCode::OK);
+        let first: Value = serde_json::from_str(&body).expect("json");
+        assert_eq!(first["configured"], false);
+        assert_eq!(first["cameras"], json!([]));
+        for bad in [r#"[]"#, r#"["0"]"#, r#"[-1]"#, r#"[64]"#] {
+            let body = format!(r#"{{"command":"open","cameras":{bad}}}"#);
+            let request = api("127.0.0.1:12345", ORIGIN, "secret", &body);
+            assert_eq!(send(&s, request).await.0, StatusCode::BAD_REQUEST, "{bad}");
+        }
+        let request = api(
+            "127.0.0.1:12345",
+            ORIGIN,
+            "secret",
+            r#"{"command":"open","cameras":[1]}"#,
+        );
+        assert_eq!(send(&s, request).await.0, StatusCode::OK);
+        let since = first["next"].as_u64().expect("next");
+        for _ in 0..100 {
+            let (_, body) = send(&s, state(since)).await;
+            let log: Value = serde_json::from_str(&body).expect("json");
+            let lines = log["log"].as_array().expect("log").clone();
+            if lines.iter().any(|l| {
+                l.as_str()
+                    .is_some_and(|l| l.starts_with("Error: no cameras configured"))
+            }) {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        panic!("open error not logged");
+    }
+
+    #[tokio::test]
     async fn unknown_paths_methods_and_actions() {
         let s = server(no_helper(), "/tmp");
         let request = HttpRequest::get(format!("{ORIGIN}/other"))
@@ -912,7 +1053,7 @@ mod tests {
                     "127.0.0.1:12345",
                     ORIGIN,
                     "secret",
-                    r#"{"command":"status"}"#
+                    r#"{"command":"bogus"}"#
                 )
             )
             .await
@@ -1060,6 +1201,43 @@ mod tests {
             status == StatusCode::OK && body.contains(r#""prepared":true"#),
             "retry failed: {status} {body}"
         );
+    }
+
+    #[cfg(unix)]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn quit_during_setup_cancels_the_helper() {
+        let helper_dir = tempfile::tempdir().expect("tempdir");
+        let data = tempfile::tempdir().expect("tempdir");
+        let marker = helper_dir.path().join("started");
+        let script = format!(
+            "#!/bin/sh\n: > '{m}'\nwhile :; do sleep 1; done\n",
+            m = marker.display()
+        );
+        let s = server(
+            script_helper(helper_dir.path(), &script),
+            &data.path().to_string_lossy(),
+        );
+        let setup = tokio::spawn({
+            let s = s.clone();
+            async move { send(&s, upload_request(None, true)).await }
+        });
+        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        while !marker.exists() {
+            assert!(std::time::Instant::now() < deadline, "helper did not start");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        let close = api(
+            "127.0.0.1:12345",
+            ORIGIN,
+            "secret",
+            r#"{"command":"close"}"#,
+        );
+        assert_eq!(send(&s, close).await.0, StatusCode::OK);
+        let (_, body) = tokio::time::timeout(Duration::from_secs(2), setup)
+            .await
+            .expect("setup did not stop on quit")
+            .expect("join");
+        assert!(body.contains("helper_cancelled"), "{body}");
     }
 
     #[tokio::test]
