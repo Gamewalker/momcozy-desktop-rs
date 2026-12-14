@@ -323,8 +323,7 @@ fn executable(path: &Path) -> bool {
 }
 
 pub fn os_random(buf: &mut [u8]) -> Result<(), Error> {
-    use rsa::rand_core::{OsRng, RngCore};
-    OsRng.try_fill_bytes(buf).map_err(|_| Error::Internal)
+    getrandom::fill(buf).map_err(|_| Error::Internal)
 }
 
 pub fn unix_time() -> u64 {

@@ -331,13 +331,14 @@ pub fn tuya_call(
 }
 
 /// `int(x)` for an RSA number given as a decimal string or JSON integer.
-fn big_int(value: &Value) -> Result<rsa::BigUint, Error> {
+fn big_int(value: &Value) -> Result<rsa::BoxedUint, Error> {
     let text = match value {
         Value::String(s) => s.trim().to_string(),
         Value::Number(n) if n.is_u64() => n.to_string(),
         _ => return Err(Error::Internal),
     };
-    rsa::BigUint::parse_bytes(text.trim_start_matches('+').as_bytes(), 10).ok_or(Error::Internal)
+    rsa::BoxedUint::from_str_radix_vartime(text.trim_start_matches('+'), 10)
+        .map_err(|_| Error::Internal)
 }
 
 /// `tuya_login.py`.
@@ -360,18 +361,14 @@ pub fn tuya_login(hooks: &Hooks, stage: &Path) -> Result<(), Error> {
         return Err(Error::Internal);
     }
     let token = item(&result, "result")?;
-    let public = rsa::RsaPublicKey::new(
+    let public = rsa::PublicKey::new(
         big_int(item(token, "publicKey")?)?,
         big_int(item(token, "exponent")?)?,
     )
     .map_err(|_| Error::Internal)?;
     let digest = hex::encode(Md5::digest(string(item(credentials, "token")?)?.as_bytes()));
     let encrypted = public
-        .encrypt(
-            &mut rsa::rand_core::OsRng,
-            rsa::Pkcs1v15Encrypt,
-            digest.as_bytes(),
-        )
+        .pkcs1v15_encrypt(digest.as_bytes())
         .map_err(|_| Error::Internal)?;
     let body = json!({"countryCode": region, "uid": uid, "passwd": hex::encode(encrypted),
                       "token": item(token, "token")?, "ifencrypt": 1, "createGroup": false,

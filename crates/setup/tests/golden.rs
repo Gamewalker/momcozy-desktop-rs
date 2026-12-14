@@ -7,7 +7,7 @@ use common::{Cloud, Stream, form, tree};
 use hmac::{Hmac, Mac};
 use md5::{Digest, Md5};
 use momcozy_setup::{Hooks, HttpRequest, app_cache, cloud, dumps, handle_json_with};
-use rsa::{BigUint, Pkcs1v15Encrypt, RsaPrivateKey};
+use rsa::{BoxedUint, PrivateKey};
 use serde_json::{Value, json};
 use sha2::Sha256;
 use std::collections::BTreeMap;
@@ -20,13 +20,13 @@ fn golden() -> Value {
     serde_json::from_str(include_str!("golden/python.json")).unwrap()
 }
 
-fn big(value: &Value) -> BigUint {
-    BigUint::parse_bytes(value.as_str().unwrap().as_bytes(), 10).unwrap()
+fn big(value: &Value) -> BoxedUint {
+    BoxedUint::from_str_radix_vartime(value.as_str().unwrap(), 10).unwrap()
 }
 
-fn private_key(g: &Value) -> RsaPrivateKey {
+fn private_key(g: &Value) -> PrivateKey {
     let r = &g["rsa"];
-    RsaPrivateKey::from_components(
+    PrivateKey::from_components(
         big(&r["n"]),
         big(&r["e"]),
         big(&r["d"]),
@@ -55,7 +55,7 @@ fn expected_sign(params: &BTreeMap<String, String>, signing_key: &str) -> String
     hex::encode(mac.finalize().into_bytes())
 }
 
-fn compare_requests(rust: &[HttpRequest], python: &Value, key: &RsaPrivateKey) {
+fn compare_requests(rust: &[HttpRequest], python: &Value, key: &PrivateKey) {
     let python = python.as_array().unwrap();
     assert_eq!(rust.len(), python.len());
     for (r, p) in rust.iter().zip(python) {
@@ -95,7 +95,7 @@ fn compare_requests(rust: &[HttpRequest], python: &Value, key: &RsaPrivateKey) {
             let mut theirs = form(p["body"].as_str().unwrap());
             let mut post: Value = serde_json::from_str(&ours["postData"]).unwrap();
             let cipher = hex::decode(post["passwd"].as_str().unwrap()).unwrap();
-            let plain = key.decrypt(Pkcs1v15Encrypt, &cipher).unwrap();
+            let plain = key.pkcs1v15_decrypt(&cipher).unwrap();
             assert_eq!(
                 plain,
                 hex::encode(Md5::digest(b"tuya-pass-token")).as_bytes()
