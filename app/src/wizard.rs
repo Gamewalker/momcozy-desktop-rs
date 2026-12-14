@@ -946,13 +946,13 @@ mod tests {
 
     #[cfg(unix)]
     fn script_helper(dir: &Path, script: &str) -> Helper {
-        use std::os::unix::fs::PermissionsExt;
         let path = dir.join("helper");
         std::fs::write(&path, script).expect("write helper");
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).expect("chmod");
+        // Run through sh: exec'ing a just-written file fails with ETXTBSY on
+        // Linux when a parallel test forks while the write handle is open.
         Helper {
-            program: path,
-            args: vec![],
+            program: PathBuf::from("/bin/sh"),
+            args: vec![path.to_string_lossy().into_owned()],
         }
     }
 
