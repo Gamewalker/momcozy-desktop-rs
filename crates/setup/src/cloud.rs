@@ -341,6 +341,13 @@ fn big_int(value: &Value) -> Result<rsa::BoxedUint, Error> {
         .map_err(|_| Error::Internal)
 }
 
+/// `RSAPublicNumbers(e, n).public_key()`. rsa 0.10 defaults to a 1024-bit
+/// minimum; the original accepts smaller keys.
+fn tuya_public_key(n: &Value, e: &Value) -> Result<rsa::PublicKey, Error> {
+    rsa::PublicKey::new_with_size_limits(big_int(n)?, big_int(e)?, 1..=rsa::PublicKey::MAX_SIZE)
+        .map_err(|_| Error::Internal)
+}
+
 /// `tuya_login.py`.
 pub fn tuya_login(hooks: &Hooks, stage: &Path) -> Result<(), Error> {
     let session = read_json(&stage.join("direct-session.private.json"), false)?;
@@ -361,11 +368,7 @@ pub fn tuya_login(hooks: &Hooks, stage: &Path) -> Result<(), Error> {
         return Err(Error::Internal);
     }
     let token = item(&result, "result")?;
-    let public = rsa::PublicKey::new(
-        big_int(item(token, "publicKey")?)?,
-        big_int(item(token, "exponent")?)?,
-    )
-    .map_err(|_| Error::Internal)?;
+    let public = tuya_public_key(item(token, "publicKey")?, item(token, "exponent")?)?;
     let digest = hex::encode(Md5::digest(string(item(credentials, "token")?)?.as_bytes()));
     let encrypted = public
         .pkcs1v15_encrypt(digest.as_bytes())
@@ -460,4 +463,20 @@ pub fn make_bridge_config(stage: &Path) -> Result<(), Error> {
     }
     write_json(&stage.join("cameras.private.json"), &Value::Array(manifest))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod rsa_tests {
+    use super::*;
+
+    #[test]
+    fn tuya_public_key_accepts_legacy_512_bit_keys() {
+        // 512-bit modulus from `openssl genrsa 512`; Python's cryptography encrypts with it.
+        let n = json!(
+            "8291478679700339082259953714516418794487636919855654716616072363042541594527422693683214000971535515356560227477486543625772763227416505776124472678170233"
+        );
+        let key = tuya_public_key(&n, &json!(65537)).expect("512-bit key");
+        let cipher = key.pkcs1v15_encrypt(&[b'0'; 32]).expect("encrypt");
+        assert_eq!(cipher.len(), 64);
+    }
 }
