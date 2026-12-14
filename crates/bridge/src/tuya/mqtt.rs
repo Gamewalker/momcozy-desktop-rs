@@ -65,10 +65,13 @@ pub(crate) struct MobileMqttConfig {
 struct Acks {
     queued: VecDeque<oneshot::Sender<Result<()>>>,
     inflight: HashMap<u16, oneshot::Sender<Result<()>>>,
+    /// Set once the event loop ends; later publishes fail instead of waiting forever.
+    closed: Option<Error>,
 }
 
 impl Acks {
     fn fail_all(&mut self, err: &Error) {
+        self.closed = Some(err.clone());
         for tx in self
             .queued
             .drain(..)
@@ -269,6 +272,9 @@ impl MqttClient {
         let (tx, rx) = oneshot::channel();
         {
             let mut acks = lock(&self.acks);
+            if let Some(err) = &acks.closed {
+                return Err(err.clone());
+            }
             acks.queued.push_back(tx);
             if let Err(e) = self
                 .client

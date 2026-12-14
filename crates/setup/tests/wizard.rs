@@ -554,8 +554,10 @@ fn aac_records_the_resolved_ffmpeg_and_requires_it() {
     let saved = read(&target.join("bridge-1.private.json"));
     assert_eq!(saved["audio-format"], "aac");
     assert_eq!(
-        saved["ffmpeg-path"],
-        ffmpeg.canonicalize().unwrap().to_string_lossy().as_ref()
+        std::path::Path::new(saved["ffmpeg-path"].as_str().unwrap())
+            .canonicalize()
+            .unwrap(),
+        ffmpeg.canonicalize().unwrap()
     );
     let result = run(
         &Hooks::real(),

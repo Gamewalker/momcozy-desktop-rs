@@ -436,7 +436,11 @@ impl Server {
             }
             let mut value = Vec::new();
             loop {
-                match field.chunk().await {
+                let chunk = tokio::select! {
+                    () = ctx.token.cancelled() => return fail("invalid_request", "An upload field is invalid."),
+                    chunk = field.chunk() => chunk,
+                };
+                match chunk {
                     Ok(Some(bytes)) => {
                         value.extend_from_slice(&bytes);
                         if value.len() > 4096 {
@@ -703,10 +707,12 @@ pub async fn run(
     let url = format!("{origin}/{token}/");
     println!("Open camera setup: {url}");
     if !no_browser {
-        let opened = tokio::task::spawn_blocking(move || platform::open_browser(&url)).await;
-        if !matches!(opened, Ok(Ok(()))) {
-            println!("Open the URL above in your browser.");
-        }
+        // Serve while the launcher runs: xdg-open may only return with the browser.
+        std::thread::spawn(move || {
+            if platform::open_browser(&url).is_err() {
+                println!("Open the URL above in your browser.");
+            }
+        });
     }
     let timeout = shutdown.clone();
     tokio::spawn(async move {

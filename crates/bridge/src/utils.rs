@@ -15,7 +15,8 @@ pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 pub(crate) fn mask_email(email: &str) -> String {
     match email.find('@') {
         Some(at) if at > 0 && at != email.len() - 1 => {
-            format!("{}***{}", &email[..1], &email[at..])
+            let first: String = email.chars().take(1).collect();
+            format!("{first}***{}", &email[at..])
         }
         _ => "***".to_string(),
     }
@@ -146,6 +147,7 @@ mod tests {
         for (input, want) in [
             ("andrea.cervesato@dontouch.ch", "a***@dontouch.ch"),
             ("a@b.co", "a***@b.co"),
+            ("ä@b.co", "ä***@b.co"),
             ("", "***"),
             ("noatsign", "***"),
             ("@leading.com", "***"),

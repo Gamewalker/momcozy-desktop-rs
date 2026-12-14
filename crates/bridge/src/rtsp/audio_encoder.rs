@@ -520,7 +520,7 @@ mod tests {
         .unwrap();
         a.write(&pkt(0, 10000, 42, &adts_fixture(&[7, 2, 3], false)));
         let p = rx
-            .recv_timeout(Duration::from_secs(5))
+            .recv_timeout(Duration::from_secs(30)) // PowerShell starts slowly on CI
             .expect("no encoded output");
         assert_eq!(p.header.timestamp, 20000 - 1024);
         assert_eq!(p.header.ssrc, 42);
