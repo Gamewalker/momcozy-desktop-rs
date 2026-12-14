@@ -29,7 +29,6 @@ jobs:
           - { runner: windows-2022, target: windows-amd64, archive: zip }
           - { runner: ubuntu-22.04, target: linux-amd64, archive: tar.gz }
           - { runner: ubuntu-22.04-arm, target: linux-arm64, archive: tar.gz }
-          - { runner: macos-15-intel, target: darwin-amd64, archive: tar.gz }
           - { runner: macos-15, target: darwin-arm64, archive: tar.gz }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -104,6 +103,6 @@ jobs:
           gh run download "$GITHUB_RUN_ID" -p 'momcozy-desktop-*' -D downloads
           mkdir dist
           find downloads -type f -name "momcozy-desktop-$TAG-*" -exec mv {} dist/ \;
-          [[ $(find dist -type f | wc -l) -eq 7 ]] || { echo "::error::Expected 5 archives and 2 macOS disk images"; find dist; exit 1; }
+          [[ $(find dist -type f | wc -l) -eq 5 ]] || { echo "::error::Expected 4 archives and 1 macOS disk image"; find dist; exit 1; }
           (cd dist && sha256sum momcozy-desktop-* > SHA256SUMS)
           gh release create "$TAG" dist/* --verify-tag --title "$TAG" --generate-notes

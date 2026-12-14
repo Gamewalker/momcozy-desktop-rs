@@ -8,7 +8,6 @@
 | Linux Intel/AMD 64-bit | `linux-amd64.tar.gz` |
 | Linux ARM64 | `linux-arm64.tar.gz` |
 | macOS Apple Silicon | `darwin-arm64.dmg` (app) or `darwin-arm64.tar.gz` |
-| macOS Intel | `darwin-amd64.dmg` (app) or `darwin-amd64.tar.gz` |
 
 ## First start
 
