@@ -1,0 +1,18 @@
+[package]
+name = "momcozy-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "momcozy-desktop"
+path = "src/main.rs"
+
+[dependencies]
+momcozy-bridge = { path = "../crates/bridge" }
+momcozy-setup = { path = "../crates/setup" }
