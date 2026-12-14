@@ -82,7 +82,7 @@ struct DirectFlags {
     #[arg(long = "ch-key", default_value = "071d81fa")]
     ch_key: String,
     /// Tuya API host for the account's data center
-    #[arg(long = "api-host", default_value = "a1.tuyaeu.com")]
+    #[arg(long = "api-host", default_value = momcozy_bridge::DEFAULT_API_HOST)]
     api_host: String,
     /// App package name (for MQTT client ID)
     #[arg(long, default_value = "")]
