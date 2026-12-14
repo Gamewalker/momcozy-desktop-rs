@@ -841,19 +841,18 @@ pub async fn run(
     });
     let (watched, idle) = (server.clone(), shutdown.clone());
     // A browser tab gives no close event, so an idle page ends the app instead.
-    tokio::spawn(async move {
-        loop {
-            if windowed {
-                return;
+    if !windowed {
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(10)).await;
+                if watched.idle() {
+                    println!("The app window was closed; stopping.");
+                    idle.cancel();
+                    return;
+                }
             }
-            tokio::time::sleep(Duration::from_secs(10)).await;
-            if watched.idle() {
-                println!("The app window was closed; stopping.");
-                idle.cancel();
-                return;
-            }
-        }
-    });
+        });
+    }
     let graceful = shutdown.clone();
     let serving = axum::serve(listener, app)
         .with_graceful_shutdown(async move { graceful.cancelled().await });
@@ -879,14 +878,19 @@ pub fn command(data_dir: &Path, no_browser: bool) -> bool {
         Ok(runtime) => runtime,
         Err(_) => return false,
     };
-    if no_browser {
+    // tao panics without a display (e.g. over SSH); such sessions keep the browser.
+    let headless = cfg!(target_os = "linux")
+        && std::env::var_os("DISPLAY").is_none()
+        && std::env::var_os("WAYLAND_DISPLAY").is_none();
+    if no_browser || headless {
+        let show = move |url| {
+            if !no_browser {
+                crate::window::browser(url);
+            }
+            false
+        };
         return runtime
-            .block_on(run(
-                Helper::bundled(),
-                dir,
-                CancellationToken::new(),
-                |_| false,
-            ))
+            .block_on(run(Helper::bundled(), dir, CancellationToken::new(), show))
             .is_ok();
     }
     crate::window::run(runtime, Helper::bundled(), dir)

@@ -17,7 +17,7 @@ enum UserEvent {
     /// Show this URL; reply whether a native window shows it.
     Open(String, mpsc::Sender<bool>),
     /// The server stopped and the cameras are stopped.
-    Done(bool),
+    Done,
 }
 
 /// Serves the app on a background thread and shows it on this (main) thread,
@@ -27,7 +27,7 @@ pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBu
     let (proxy, done) = (event_loop.create_proxy(), event_loop.create_proxy());
     let shutdown = CancellationToken::new();
     let stop = shutdown.clone();
-    std::thread::spawn(move || {
+    let mut server = Some(std::thread::spawn(move || {
         let show = move |url: String| {
             let (reply, answer) = mpsc::channel();
             proxy.send_event(UserEvent::Open(url, reply)).is_ok() && answer.recv().unwrap_or(false)
@@ -35,8 +35,9 @@ pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBu
         let ok = runtime
             .block_on(wizard::run(helper, dir, stop, show))
             .is_ok();
-        let _ = done.send_event(UserEvent::Done(ok));
-    });
+        let _ = done.send_event(UserEvent::Done);
+        ok
+    }));
     #[cfg(target_os = "macos")]
     let mut menu = None;
     let mut app: Option<(WebView, Window)> = None;
@@ -64,9 +65,11 @@ pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBu
                 app = None;
                 shutdown.cancel();
             }
-            Event::UserEvent(UserEvent::Done(result)) => {
-                ok = result;
-                *flow = ControlFlow::Exit;
+            Event::UserEvent(UserEvent::Done) => *flow = ControlFlow::Exit,
+            // Also reached when macOS quits the app from the Dock: stop the cameras first.
+            Event::LoopDestroyed => {
+                shutdown.cancel();
+                ok = server.take().is_some_and(|s| s.join().unwrap_or(false));
             }
             _ => {}
         }
