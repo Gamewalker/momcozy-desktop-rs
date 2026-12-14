@@ -372,7 +372,12 @@ pub fn run(
         let _ = writeln!(out, "{}: {}", cam.name, url);
         if let Some(player) = &player {
             let mut vlc = Command::new(player);
-            vlc.args(["--no-one-instance", "--rtsp-tcp", "--network-caching=500"])
+            // macOS VLC has no --no-one-instance and exits on unknown options;
+            // each process started from the bundle binary is its own instance.
+            if !cfg!(target_os = "macos") {
+                vlc.arg("--no-one-instance");
+            }
+            vlc.args(["--rtsp-tcp", "--network-caching=500"])
                 .arg(format!("--meta-title={}", cam.name))
                 .arg(&url);
             let mut process = vlc
