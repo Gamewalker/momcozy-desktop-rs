@@ -878,19 +878,14 @@ pub fn command(data_dir: &Path, no_browser: bool) -> bool {
         Ok(runtime) => runtime,
         Err(_) => return false,
     };
-    // tao panics without a display (e.g. over SSH); such sessions keep the browser.
-    let headless = cfg!(target_os = "linux")
-        && std::env::var_os("DISPLAY").is_none()
-        && std::env::var_os("WAYLAND_DISPLAY").is_none();
-    if no_browser || headless {
-        let show = move |url| {
-            if !no_browser {
-                crate::window::browser(url);
-            }
-            false
-        };
+    if no_browser {
         return runtime
-            .block_on(run(Helper::bundled(), dir, CancellationToken::new(), show))
+            .block_on(run(
+                Helper::bundled(),
+                dir,
+                CancellationToken::new(),
+                |_| false,
+            ))
             .is_ok();
     }
     crate::window::run(runtime, Helper::bundled(), dir)
