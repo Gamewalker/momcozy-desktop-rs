@@ -19,9 +19,10 @@ hex = "0.4"
 hmac = "0.12"
 md-5 = "0.10"
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "blocking"] }
-rsa = "0.9"
+rsa = { version = "0.10", features = ["getrandom"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 # preserve_order: files keep Python's dict insertion order, byte for byte.
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.10"
 tempfile = "3"
+getrandom = "0.3"
