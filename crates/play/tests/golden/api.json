@@ -1,0 +1,3097 @@
+{
+ "delivery_401": {
+  "error": "AuthExpiredError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    401,
+    "",
+    []
+   ]
+  ]
+ },
+ "delivery_404": {
+  "error": "VersionUnavailableError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    404,
+    "",
+    []
+   ]
+  ]
+ },
+ "delivery_429_then_ok": {
+  "ok": {
+   "additional_files": [
+    {
+     "cookies": [],
+     "file_type": 0,
+     "gzipped": false,
+     "size": 9,
+     "url": "https://play.googleapis.com/obb",
+     "version_code": 5
+    }
+   ],
+   "cookies": [
+    {
+     "name": "MarketDA",
+     "value": "cookie-val"
+    },
+    {
+     "name": "Legacy",
+     "value": "legacy-val"
+    }
+   ],
+   "dex_metadata": {
+    "sha256": "dexsha",
+    "size": 3,
+    "url": "https://play.googleapis.com/dex"
+   },
+   "download_size": 123456,
+   "download_url": "https://play.googleapis.com/download/base?x=1",
+   "gzipped_size": 99,
+   "gzipped_url": "https://play.googleapis.com/gz-base",
+   "sha1": "sha1base",
+   "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE",
+   "splits": [
+    {
+     "gzipped_size": 0,
+     "gzipped_url": "",
+     "name": "config.arm64_v8a",
+     "sha1": "s1",
+     "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE",
+     "size": 3,
+     "url": "https://play.googleapis.com/split"
+    },
+    {
+     "gzipped_size": 7,
+     "gzipped_url": "https://x.ggpht.com/gz",
+     "name": "split1",
+     "sha1": "",
+     "sha256": "",
+     "size": 5,
+     "url": "https://x.ggpht.com/s"
+    }
+   ],
+   "version_code": 30402
+  },
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   },
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   },
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    429,
+    "",
+    [
+     [
+      "retry-after",
+      "2.5"
+     ]
+    ]
+   ],
+   [
+    429,
+    "",
+    [
+     [
+      "retry-after",
+      "99"
+     ]
+    ]
+   ],
+   [
+    200,
+    "0af603aa01f20312ef0308c0c407120873686131626173651a2d68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f646f776e6c6f61642f626173653f783d312a160a084d61726b65744441120a636f6f6b69652d76616c22140a064c6567616379120a6c65676163792d76616c2227080010051809221f68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f6f6262920129080210631a2368747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f677a2d626173657a680a10636f6e6669672e61726d36345f7638611003220273312a2168747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f73706c69744a2b4c5845575172636d73455142596e79702d3677793963685444374751504d546241695748463549615349457a090a056e6f75726c10037a1e10042a1a68747470733a2f2f6576696c2e6578616d706c652f73706c69747a3710052a1568747470733a2f2f782e67677068742e636f6d2f73421c080210071a1668747470733a2f2f782e67677068742e636f6d2f677a9a012b4c5845575172636d73455142596e79702d3677793963685444374751504d54624169574846354961534945e801c2ed01aa012b080312066465787368611a1f68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f646578",
+    []
+   ]
+  ]
+ },
+ "delivery_429x3": {
+  "error": "RateLimitedError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   },
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   },
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    429,
+    "",
+    []
+   ],
+   [
+    429,
+    "",
+    []
+   ],
+   [
+    429,
+    "",
+    []
+   ]
+  ]
+ },
+ "delivery_500": {
+  "error": "PlayAPIError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    500,
+    "",
+    []
+   ]
+  ]
+ },
+ "delivery_dex_nonascii": {
+  "error": "PlayAPIError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a3caa013912371a1668747470733a2f2f612e676f6f676c652e636f6d2f62aa011c1a1668747470733a2f2f612e676f6f676c652e636f6d2f641202c3a9",
+    []
+   ]
+  ]
+ },
+ "delivery_empty": {
+  "error": "VersionUnavailableError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "",
+    []
+   ]
+  ]
+ },
+ "delivery_gz_field13": {
+  "ok": {
+   "additional_files": [],
+   "cookies": [],
+   "dex_metadata": null,
+   "download_size": 3,
+   "download_url": "https://a.google.com/b",
+   "gzipped_size": 0,
+   "gzipped_url": "",
+   "sha1": "",
+   "sha256": "",
+   "splits": [],
+   "version_code": 0
+  },
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a36aa013312311a1668747470733a2f2f612e676f6f676c652e636f6d2f626a1568747470733a2f2f612e677674312e636f6d2f677a0803",
+    []
+   ]
+  ]
+ },
+ "delivery_no_token": {
+  "ok": {
+   "additional_files": [
+    {
+     "cookies": [],
+     "file_type": 0,
+     "gzipped": false,
+     "size": 9,
+     "url": "https://play.googleapis.com/obb",
+     "version_code": 5
+    }
+   ],
+   "cookies": [
+    {
+     "name": "MarketDA",
+     "value": "cookie-val"
+    },
+    {
+     "name": "Legacy",
+     "value": "legacy-val"
+    }
+   ],
+   "dex_metadata": {
+    "sha256": "dexsha",
+    "size": 3,
+    "url": "https://play.googleapis.com/dex"
+   },
+   "download_size": 123456,
+   "download_url": "https://play.googleapis.com/download/base?x=1",
+   "gzipped_size": 99,
+   "gzipped_url": "https://play.googleapis.com/gz-base",
+   "sha1": "sha1base",
+   "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE",
+   "splits": [
+    {
+     "gzipped_size": 0,
+     "gzipped_url": "",
+     "name": "config.arm64_v8a",
+     "sha1": "s1",
+     "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE",
+     "size": 3,
+     "url": "https://play.googleapis.com/split"
+    },
+    {
+     "gzipped_size": 7,
+     "gzipped_url": "https://x.ggpht.com/gz",
+     "name": "split1",
+     "sha1": "",
+     "sha256": "",
+     "size": 5,
+     "url": "https://x.ggpht.com/s"
+    }
+   ],
+   "version_code": 30402
+  },
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0af5032af20312ef0308c0c407120873686131626173651a2d68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f646f776e6c6f61642f626173653f783d312a160a084d61726b65744441120a636f6f6b69652d76616c22140a064c6567616379120a6c65676163792d76616c2227080010051809221f68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f6f6262920129080210631a2368747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f677a2d626173657a680a10636f6e6669672e61726d36345f7638611003220273312a2168747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f73706c69744a2b4c5845575172636d73455142596e79702d3677793963685444374751504d546241695748463549615349457a090a056e6f75726c10037a1e10042a1a68747470733a2f2f6576696c2e6578616d706c652f73706c69747a3710052a1568747470733a2f2f782e67677068742e636f6d2f73421c080210071a1668747470733a2f2f782e67677068742e636f6d2f677a9a012b4c5845575172636d73455142596e79702d3677793963685444374751504d54624169574846354961534945e801c2ed01aa012b080312066465787368611a1f68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f646578",
+    []
+   ]
+  ]
+ },
+ "delivery_nonascii": {
+  "error": "PlayAPIError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a21aa011e121c1a1668747470733a2f2f612e676f6f676c652e636f6d2f621202c3a9",
+    []
+   ]
+  ]
+ },
+ "delivery_ok": {
+  "ok": {
+   "additional_files": [
+    {
+     "cookies": [],
+     "file_type": 0,
+     "gzipped": false,
+     "size": 9,
+     "url": "https://play.googleapis.com/obb",
+     "version_code": 5
+    }
+   ],
+   "cookies": [
+    {
+     "name": "MarketDA",
+     "value": "cookie-val"
+    },
+    {
+     "name": "Legacy",
+     "value": "legacy-val"
+    }
+   ],
+   "dex_metadata": {
+    "sha256": "dexsha",
+    "size": 3,
+    "url": "https://play.googleapis.com/dex"
+   },
+   "download_size": 123456,
+   "download_url": "https://play.googleapis.com/download/base?x=1",
+   "gzipped_size": 99,
+   "gzipped_url": "https://play.googleapis.com/gz-base",
+   "sha1": "sha1base",
+   "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE",
+   "splits": [
+    {
+     "gzipped_size": 0,
+     "gzipped_url": "",
+     "name": "config.arm64_v8a",
+     "sha1": "s1",
+     "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE",
+     "size": 3,
+     "url": "https://play.googleapis.com/split"
+    },
+    {
+     "gzipped_size": 7,
+     "gzipped_url": "https://x.ggpht.com/gz",
+     "name": "split1",
+     "sha1": "",
+     "sha256": "",
+     "size": 5,
+     "url": "https://x.ggpht.com/s"
+    }
+   ],
+   "version_code": 30402
+  },
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0af803aa01f403080112ef0308c0c407120873686131626173651a2d68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f646f776e6c6f61642f626173653f783d312a160a084d61726b65744441120a636f6f6b69652d76616c22140a064c6567616379120a6c65676163792d76616c2227080010051809221f68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f6f6262920129080210631a2368747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f677a2d626173657a680a10636f6e6669672e61726d36345f7638611003220273312a2168747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f73706c69744a2b4c5845575172636d73455142596e79702d3677793963685444374751504d546241695748463549615349457a090a056e6f75726c10037a1e10042a1a68747470733a2f2f6576696c2e6578616d706c652f73706c69747a3710052a1568747470733a2f2f782e67677068742e636f6d2f73421c080210071a1668747470733a2f2f782e67677068742e636f6d2f677a9a012b4c5845575172636d73455142596e79702d3677793963685444374751504d54624169574846354961534945e801c2ed01aa012b080312066465787368611a1f68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f646578",
+    []
+   ]
+  ]
+ },
+ "delivery_status2": {
+  "error": "AppNotSupportedError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a05aa01020802",
+    []
+   ]
+  ]
+ },
+ "delivery_status3": {
+  "error": "AppNotPurchasedError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a05aa01020803",
+    []
+   ]
+  ]
+ },
+ "delivery_tree": {
+  "error": "VersionUnavailableError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/delivery?doc=com.lute.momcozy&ot=1&vc=30402&dtok=dtok-123_x&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a454a431a1b687474703a2f2f696e7365637572652e676f6f676c652e636f6d2f222468747470733a2f2f72312e676f6f676c6575736572636f6e74656e742e636f6d2f61706b",
+    []
+   ]
+  ]
+ },
+ "details_302": {
+  "error": "PlayAPIError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    302,
+    "",
+    [
+     [
+      "location",
+      "https://example.org"
+     ]
+    ]
+   ]
+  ]
+ },
+ "details_401": {
+  "error": "AuthExpiredError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    401,
+    "",
+    []
+   ]
+  ]
+ },
+ "details_404": {
+  "error": "AppNotAvailableError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    404,
+    "",
+    []
+   ]
+  ]
+ },
+ "details_500": {
+  "error": "PlayAPIError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    500,
+    "",
+    []
+   ]
+  ]
+ },
+ "details_bad_rating": {
+  "error": "EOFError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a231221221f0a01782a074d6f6d636f7a796a0b0a0918012205332e342e30720412056162",
+    []
+   ]
+  ]
+ },
+ "details_no_doc": {
+  "error": "AppNotAvailableError",
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a021200",
+    []
+   ]
+  ]
+ },
+ "details_ok": {
+  "ok": {
+   "package": "com.lute.momcozy",
+   "version_code": 30402
+  },
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a321230222e0a10636f6d2e6c7574652e6d6f6d636f7a792a074d6f6d636f7a796a0d0a0b18c2ed012205332e342e3072020801",
+    []
+   ]
+  ]
+ },
+ "details_other": {
+  "ok": {
+   "package": "wrong.package",
+   "version_code": 7
+  },
+  "requests": [
+   {
+    "body": "",
+    "headers": [
+     [
+      "accept",
+      "application/x-protobuf"
+     ],
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-protobuf"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "GET",
+    "url": "https://android.clients.google.com/fdfe/details?doc=com.lute.momcozy&gl=DE"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a29122722250a0d77726f6e672e7061636b6167652a074d6f6d636f7a796a0b0a0918072205332e342e30",
+    []
+   ]
+  ]
+ },
+ "purchase_204": {
+  "ok": "",
+  "requests": [
+   {
+    "body": "646f633d636f6d2e6c7574652e6d6f6d636f7a79266f743d312676633d3330343032",
+    "headers": [
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "POST",
+    "url": "https://android.clients.google.com/fdfe/purchase"
+   }
+  ],
+  "responses": [
+   [
+    204,
+    "",
+    []
+   ]
+  ]
+ },
+ "purchase_401": {
+  "error": "AuthExpiredError",
+  "requests": [
+   {
+    "body": "646f633d636f6d2e6c7574652e6d6f6d636f7a79266f743d312676633d3330343032",
+    "headers": [
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "POST",
+    "url": "https://android.clients.google.com/fdfe/purchase"
+   }
+  ],
+  "responses": [
+   [
+    401,
+    "",
+    []
+   ]
+  ]
+ },
+ "purchase_403": {
+  "ok": "",
+  "requests": [
+   {
+    "body": "646f633d636f6d2e6c7574652e6d6f6d636f7a79266f743d312676633d3330343032",
+    "headers": [
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "POST",
+    "url": "https://android.clients.google.com/fdfe/purchase"
+   }
+  ],
+  "responses": [
+   [
+    403,
+    "6a756e6b",
+    []
+   ]
+  ]
+ },
+ "purchase_bad": {
+  "error": "EOFError",
+  "requests": [
+   {
+    "body": "646f633d636f6d2e6c7574652e6d6f6d636f7a79266f743d312676633d3330343032",
+    "headers": [
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "POST",
+    "url": "https://android.clients.google.com/fdfe/purchase"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a096162",
+    []
+   ]
+  ]
+ },
+ "purchase_ok": {
+  "ok": "dtok-123_x",
+  "requests": [
+   {
+    "body": "646f633d636f6d2e6c7574652e6d6f6d636f7a79266f743d312676633d3330343032",
+    "headers": [
+     [
+      "accept-language",
+      "de-DE"
+     ],
+     [
+      "authorization",
+      "Bearer ya29.fake-bearer"
+     ],
+     [
+      "content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "user-agent",
+      "Android-Finsky/45.8.21-31 [0] [PR] 747433787 (api=3,versionCode=84582130,sdk=35,device=tegu,hardware=tegu,product=tegu,platformVersionRelease=15,model=Pixel%209a,buildId=BD4A.250405.003,isWideScreen=0,supportedAbis=arm64-v8a)"
+     ],
+     [
+      "x-ad-id",
+      ""
+     ],
+     [
+      "x-dfe-client-id",
+      "am-android-google"
+     ],
+     [
+      "x-dfe-content-filters",
+      ""
+     ],
+     [
+      "x-dfe-cookie",
+      "dfe-cookie-value"
+     ],
+     [
+      "x-dfe-device-checkin-consistency-token",
+      "consistency-tok"
+     ],
+     [
+      "x-dfe-device-config-token",
+      "config-token"
+     ],
+     [
+      "x-dfe-device-id",
+      "3a1b2c3d4e5f6071"
+     ],
+     [
+      "x-dfe-encoded-targets",
+      "CAESN/qigQYC2AMBFfUbyA7SM5Ij/CvfBoIDgxXrBPsDlQUdMfOLAfoFrwEHgAcBrQYhoA0cGt4MKK0Y2gI"
+     ],
+     [
+      "x-dfe-mccmnc",
+      "01"
+     ],
+     [
+      "x-dfe-network-type",
+      "4"
+     ],
+     [
+      "x-dfe-no-prefetch",
+      "true"
+     ],
+     [
+      "x-dfe-request-params",
+      "timeoutMs=4000"
+     ],
+     [
+      "x-dfe-userlanguages",
+      "de_DE"
+     ],
+     [
+      "x-limit-ad-tracking-enabled",
+      "false"
+     ]
+    ],
+    "method": "POST",
+    "url": "https://android.clients.google.com/fdfe/purchase"
+   }
+  ],
+  "responses": [
+   [
+    200,
+    "0a0f220dba030a64746f6b2d3132335f78",
+    []
+   ]
+  ]
+ },
+ "sleeps": [
+  2.5,
+  3.0,
+  1.0,
+  3.0
+ ]
+}
