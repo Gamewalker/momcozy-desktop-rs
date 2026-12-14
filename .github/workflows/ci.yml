@@ -60,6 +60,16 @@ jobs:
           cargo about generate --locked -o "dist/$stem/licenses/THIRD-PARTY-LICENSES.html" about.hbs
           cd dist
           if [[ "${{ matrix.archive }}" == zip ]]; then 7z a -tzip "$stem.zip" "$stem" >/dev/null; else tar -czf "$stem.tar.gz" "$stem"; fi
+          if [[ "${{ matrix.target }}" == darwin-* ]]; then
+            # Drag-to-Applications disk image with "Momcozy Desktop.app".
+            ../packaging/macos/make-dmg.sh "../target/release/$exe" "$version" "$stem.dmg" "$stem/LICENSE" "$stem/NOTICE.md" "$stem/licenses/THIRD-PARTY-LICENSES.html"
+            mount=$(hdiutil attach -nobrowse -readonly "$stem.dmg" | tail -1 | cut -f3-)
+            codesign --verify --deep --strict "$mount/Momcozy Desktop.app"
+            "$mount/Momcozy Desktop.app/Contents/MacOS/momcozy-desktop" --version
+            test -L "$mount/Applications"
+            test -f "$mount/Momcozy Desktop.app/Contents/Resources/THIRD-PARTY-LICENSES.html"
+            hdiutil detach -quiet "$mount"
+          fi
           rm -rf "$stem"
           # Exercise the extracted package, not the build directory.
           mkdir smoke
@@ -94,6 +104,6 @@ jobs:
           gh run download "$GITHUB_RUN_ID" -p 'momcozy-desktop-*' -D downloads
           mkdir dist
           find downloads -type f -name "momcozy-desktop-$TAG-*" -exec mv {} dist/ \;
-          [[ $(find dist -type f | wc -l) -eq 5 ]] || { echo "::error::Expected 5 packages"; find dist; exit 1; }
+          [[ $(find dist -type f | wc -l) -eq 7 ]] || { echo "::error::Expected 5 archives and 2 macOS disk images"; find dist; exit 1; }
           (cd dist && sha256sum momcozy-desktop-* > SHA256SUMS)
           gh release create "$TAG" dist/* --verify-tag --title "$TAG" --generate-notes
