@@ -1,0 +1,7 @@
+/target
+*.private.json
+*.apk
+*.so
+*.log
+.DS_Store
+.env
