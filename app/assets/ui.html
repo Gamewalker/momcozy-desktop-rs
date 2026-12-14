@@ -86,11 +86,11 @@ async function quit(){const response=await fetch('./api',{method:'POST',headers:
 for(const id of ['close','quit','quit-wizard'])$(id).addEventListener('click',quit);
 for(const [id,cameras] of [['open1',[0]],['open2',[1]],['openAll',[0,1]]])$(id).addEventListener('click',async()=>{if(await call({command:'open',cameras},'Kamera wird geöffnet …'))status('Die Verbindung wird aufgebaut. Den Fortschritt siehst du im Protokoll.');});
 let controls=Promise.resolve(),moving=null;
-// Requests run in order so a stop never overtakes the move it ends.
-function control(payload){return controls=controls.then(()=>fetch('./api',{method:'POST',headers:{'Content-Type':'application/json','X-Setup-Token':token},body:JSON.stringify(payload)})).then(r=>r.json()).then(r=>{if(!r.ok)status(r.message||'Die Kamerasteuerung ist fehlgeschlagen.',true);return r.ok;}).catch(()=>{status('Die Kamerasteuerung ist fehlgeschlagen.',true);return false;});}
+// Requests run in order so a stop never overtakes the move it ends; retries stay in one queued step.
+function control(payload,tries=1){return controls=controls.then(async()=>{for(let i=0;i<tries;i++){try{const r=await(await fetch('./api',{method:'POST',headers:{'Content-Type':'application/json','X-Setup-Token':token},body:JSON.stringify(payload)})).json();if(r.ok)return true;status(r.message||'Die Kamerasteuerung ist fehlgeschlagen.',true);}catch{status('Die Kamerasteuerung ist fehlgeschlagen.',true);}}return false;});}
 function move(direction){if(moving!==null)return;moving=Number($('ptzCamera').value);control({command:'ptz',camera:moving,direction});}
 // Stop the camera that was moved, retrying so it never keeps running.
-async function halt(){if(moving===null)return;const camera=moving;moving=null;for(let i=0;i<3&&!await control({command:'ptz',camera,direction:'stop'});i++);}
+function halt(){if(moving===null)return;const camera=moving;moving=null;control({command:'ptz',camera,direction:'stop'},3);}
 for(const b of document.querySelectorAll('[data-dir]')){b.addEventListener('pointerdown',e=>{if(e.button)return;b.setPointerCapture(e.pointerId);move(b.dataset.dir);});for(const name of ['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(name,halt);b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();move(b.dataset.dir);}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')halt();});}
 for(const b of document.querySelectorAll('[data-zoom]'))b.addEventListener('click',()=>control({command:'zoom',camera:Number($('ptzCamera').value),level:Number(b.dataset.zoom)}));
 $('restart').addEventListener('click',()=>{prepared=false;$('status').hidden=true;show('wizard');state();});
