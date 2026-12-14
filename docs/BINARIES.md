@@ -22,7 +22,7 @@ Install [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave
 
 In the [setup assistant](SETUP.md), select **Über Google Play anmelden und laden**, sign in to Google, then enter your Momcozy login. Choose desktop playback and click **Kameras einrichten → Kameras jetzt starten**.
 
-The macOS app is not notarized by Apple. On the first start macOS blocks it: open **System Settings → Privacy & Security**, click **Open Anyway** next to Momcozy Desktop and confirm.
+The macOS app is not notarized by Apple. On the first start macOS blocks it: open **System Settings → Privacy & Security** (macOS 11 and 12: **System Preferences → Security & Privacy → General**), click **Open Anyway** next to Momcozy Desktop and confirm.
 
 ## Daily use
 
@@ -45,7 +45,7 @@ For a custom folder:
 ## Update
 
 1. Stop the running bridge with **Ctrl+C** and close VLC.
-2. Download and extract the complete new package into a new folder.
-3. Start the new executable. Keep using your existing configuration folder; update any shortcut to the new executable.
+2. Download and extract the complete new package into a new folder. **macOS app:** open the new `.dmg`, drag **Momcozy Desktop** to **Applications** and choose **Replace**.
+3. Start the new executable or app. Keep using your existing configuration folder; update any shortcut to the new executable.
 
 [Setup](SETUP.md) · [Deutsch](DESKTOP-DE.md)

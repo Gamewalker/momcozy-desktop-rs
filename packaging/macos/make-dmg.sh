@@ -1,9 +1,11 @@
 #!/bin/sh
 # Wrap a built momcozy-desktop binary into "Momcozy Desktop.app" inside a
 # drag-to-Applications disk image.
-# Usage: packaging/macos/make-dmg.sh <binary> <version, e.g. v0.4.0> <output.dmg>
+# Usage: packaging/macos/make-dmg.sh <binary> <version, e.g. v0.4.0> <output.dmg> [license files...]
+# License files are copied into Contents/Resources so they stay with the installed app.
 set -eu
 binary=$1 version=${2#v} output=$3
+shift 3
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 app="$work/dmg/Momcozy Desktop.app"
@@ -16,6 +18,8 @@ cat > "$app/Contents/MacOS/launcher" <<'LAUNCHER'
 exec open -a Terminal "$(dirname "$0")/momcozy-desktop"
 LAUNCHER
 chmod 755 "$app/Contents/MacOS/launcher" "$app/Contents/MacOS/momcozy-desktop"
+mkdir -p "$app/Contents/Resources"
+for file in "$@"; do cp "$file" "$app/Contents/Resources/"; done
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
