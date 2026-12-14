@@ -513,6 +513,13 @@ fn loopback_minimal_client_tcp_interleaved() {
     let (status, headers, _) = read_response(&mut r);
     assert_eq!(status, "RTSP/1.0 200 OK");
     assert!(headers.contains(&"Range: npt=0.000-".to_string()));
+    // Like Go, the server answers PLAY before it marks the client as playing;
+    // wait for that, or a slow runner drops the test packet as pre-PLAY media.
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while !stream.forwarder.is_playing(&session) {
+        assert!(std::time::Instant::now() < deadline, "PLAY not applied");
+        std::thread::sleep(Duration::from_millis(5));
+    }
 
     stream
         .forwarder

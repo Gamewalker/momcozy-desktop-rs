@@ -628,6 +628,11 @@ impl RtpForwarder {
         lock(&self.state).clients.len()
     }
 
+    #[cfg(test)]
+    pub(crate) fn is_playing(&self, id: &str) -> bool {
+        lock(&self.state).clients.get(id).is_some_and(|c| c.playing)
+    }
+
     pub(crate) fn play_client(&self, id: &str) {
         if let Some(c) = lock(&self.state).clients.get_mut(id) {
             c.playing = true;
