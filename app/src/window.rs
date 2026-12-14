@@ -23,7 +23,19 @@ enum UserEvent {
 /// Serves the app on a background thread and shows it on this (main) thread,
 /// which macOS requires for windows. Closing the window ends the app.
 pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBuf) -> bool {
-    let mut event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
+    // GTK panics when it cannot reach a display (SSH, stale DISPLAY); keep the browser then.
+    let Ok(mut event_loop) =
+        std::panic::catch_unwind(|| EventLoopBuilder::<UserEvent>::with_user_event().build())
+    else {
+        println!("The app window is unavailable; opening the browser.");
+        let show = |url| {
+            browser(url);
+            false
+        };
+        return runtime
+            .block_on(wizard::run(helper, dir, CancellationToken::new(), show))
+            .is_ok();
+    };
     let (proxy, done) = (event_loop.create_proxy(), event_loop.create_proxy());
     let shutdown = CancellationToken::new();
     let stop = shutdown.clone();
@@ -81,7 +93,7 @@ pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBu
 }
 
 /// Opens the browser off the event loop: xdg-open may only return with the browser.
-pub fn browser(url: String) {
+fn browser(url: String) {
     std::thread::spawn(move || {
         if platform::open_browser(&url).is_err() {
             println!("Open the URL above in your browser.");
