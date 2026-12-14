@@ -1,0 +1,157 @@
+{
+ "momcozy-arm64-other-build.apk": {
+  "certificates": [
+   "7042ed3e8c3a11138b81adc9120b956ed93c9bae291b1c3d5cb9f569942f896b"
+  ],
+  "metaData": [],
+  "package": "com.lute.momcozy",
+  "versionCode": "424243",
+  "versionName": "9.8.8"
+ },
+ "momcozy-arm64.apk": {
+  "certificates": [
+   "7042ed3e8c3a11138b81adc9120b956ed93c9bae291b1c3d5cb9f569942f896b"
+  ],
+  "metaData": [],
+  "package": "com.lute.momcozy",
+  "versionCode": "424242",
+  "versionName": "9.8.7"
+ },
+ "momcozy-badsig.apk": {
+  "certificates": [
+   "529aad77413a7387b45394c5995551e4aff3d4767e3ee90bf31ce5cf4de377d5"
+  ],
+  "metaData": [
+   [
+    "THING_SMART_APPKEY",
+    "fixtureappkey"
+   ],
+   [
+    "THING_SMART_SECRET",
+    "fixturesecret"
+   ],
+   [
+    "com.example.ref",
+    "@7F0A0001"
+   ],
+   [
+    "com.example.float",
+    "1.500000"
+   ],
+   [
+    "com.example.flag",
+    "true"
+   ],
+   [
+    "com.example.int",
+    "-2"
+   ]
+  ],
+  "package": "com.lute.momcozy",
+  "versionCode": "424242",
+  "versionName": "9.8.7"
+ },
+ "momcozy-base.apk": {
+  "certificates": [
+   "7042ed3e8c3a11138b81adc9120b956ed93c9bae291b1c3d5cb9f569942f896b"
+  ],
+  "metaData": [
+   [
+    "THING_SMART_APPKEY",
+    "fixtureappkey"
+   ],
+   [
+    "THING_SMART_SECRET",
+    "fixturesecret"
+   ],
+   [
+    "com.example.ref",
+    "@7F0A0001"
+   ],
+   [
+    "com.example.float",
+    "1.500000"
+   ],
+   [
+    "com.example.flag",
+    "true"
+   ],
+   [
+    "com.example.int",
+    "-2"
+   ]
+  ],
+  "package": "com.lute.momcozy",
+  "versionCode": "424242",
+  "versionName": "9.8.7"
+ },
+ "momcozy-universal.apk": {
+  "certificates": [
+   "0aaa35dac671dc265f95bb3f082694b3fe9acccdee0dae042d5572bd697905d5",
+   "529aad77413a7387b45394c5995551e4aff3d4767e3ee90bf31ce5cf4de377d5"
+  ],
+  "metaData": [
+   [
+    "THING_SMART_APPKEY",
+    "fixtureappkey"
+   ],
+   [
+    "THING_SMART_SECRET",
+    "fixturesecret"
+   ],
+   [
+    "com.example.ref",
+    "@7F0A0001"
+   ],
+   [
+    "com.example.float",
+    "1.500000"
+   ],
+   [
+    "com.example.flag",
+    "true"
+   ],
+   [
+    "com.example.int",
+    "-2"
+   ]
+  ],
+  "package": "com.lute.momcozy",
+  "versionCode": "424242",
+  "versionName": "9.8.7"
+ },
+ "other-package.apk": {
+  "certificates": [
+   "7042ed3e8c3a11138b81adc9120b956ed93c9bae291b1c3d5cb9f569942f896b"
+  ],
+  "metaData": [
+   [
+    "THING_SMART_APPKEY",
+    "fixtureappkey"
+   ],
+   [
+    "THING_SMART_SECRET",
+    "fixturesecret"
+   ],
+   [
+    "com.example.ref",
+    "@7F0A0001"
+   ],
+   [
+    "com.example.float",
+    "1.500000"
+   ],
+   [
+    "com.example.flag",
+    "true"
+   ],
+   [
+    "com.example.int",
+    "-2"
+   ]
+  ],
+  "package": "com.example.other",
+  "versionCode": "1",
+  "versionName": "1.0"
+ }
+}

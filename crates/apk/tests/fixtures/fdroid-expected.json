@@ -1,0 +1,368 @@
+{
+ "com.nextcloud.client_350010090.apk": {
+  "certificates": [
+   "5709576f9d6c6a7687dd5d56b269d1fa5e379702b91bc83f39fd7b7c597c1b83"
+  ],
+  "metaData": [
+   [
+    "android.content.APP_RESTRICTIONS",
+    null
+   ],
+   [
+    "android.app.searchable",
+    null
+   ],
+   [
+    "android.appwidget.provider",
+    null
+   ],
+   [
+    "android.accounts.AccountAuthenticator",
+    null
+   ],
+   [
+    "android.content.SyncAdapter",
+    null
+   ],
+   [
+    "android.support.FILE_PROVIDER_PATHS",
+    null
+   ],
+   [
+    "androidx.emoji2.text.EmojiCompatInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.lifecycle.ProcessLifecycleInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.profileinstaller.ProfileInstallerInitializer",
+    "androidx.startup"
+   ],
+   [
+    "okhttp3.internal.platform.PlatformInitializer",
+    "androidx.startup"
+   ],
+   [
+    "android.app.searchable",
+    null
+   ],
+   [
+    "android.support.FILE_PROVIDER_PATHS",
+    null
+   ]
+  ],
+  "package": "com.nextcloud.client",
+  "versionCode": "350010090",
+  "versionName": "35.1.0"
+ },
+ "com.termux_1002.apk": {
+  "certificates": [
+   "228fb2cfe90831c1499ec3ccaf61e96e8e1ce70766b9474672ce427334d41c42"
+  ],
+  "metaData": [
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.max_aspect",
+    "10.000000"
+   ],
+   [
+    "com.samsung.android.keepalive.density",
+    "true"
+   ],
+   [
+    "com.samsung.android.multidisplay.keep_process_alive",
+    "true"
+   ],
+   [
+    "com.sec.android.support.multiwindow",
+    "true"
+   ]
+  ],
+  "package": "com.termux",
+  "versionCode": "1002",
+  "versionName": "0.118.3"
+ },
+ "de.markusfisch.android.binaryeye_184.apk": {
+  "certificates": [
+   "9ecdbf0677dd50609c76c2ba05dbe362232327b10a1c37cd58722993d9fe5d57"
+  ],
+  "metaData": [
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.support.FILE_PROVIDER_PATHS",
+    null
+   ],
+   [
+    "android.app.searchable",
+    null
+   ],
+   [
+    "androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER",
+    "androidx.camera.camera2.Camera2Config$DefaultProvider"
+   ],
+   [
+    "androidx.emoji2.text.EmojiCompatInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.lifecycle.ProcessLifecycleInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.profileinstaller.ProfileInstallerInitializer",
+    "androidx.startup"
+   ]
+  ],
+  "package": "de.markusfisch.android.binaryeye",
+  "versionCode": "184",
+  "versionName": "1.76.1"
+ },
+ "org.billthefarmer.editor_198.apk": {
+  "certificates": [
+   "dc44ca63efa2980355d9bc4e90897f6b66e0c26ee30b0190c89a6f6b2b13cc09"
+  ],
+  "metaData": [
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.support.FILE_PROVIDER_PATHS",
+    null
+   ]
+  ],
+  "package": "org.billthefarmer.editor",
+  "versionCode": "198",
+  "versionName": "1.98"
+ },
+ "org.fdroid.basic_2000053.apk": {
+  "certificates": [
+   "ef7f822b7653e2011cb8c5a7fc99e8d2ade1717e539ca56d6456295e3bc07312"
+  ],
+  "metaData": [
+   [
+    "android.support.FILE_PROVIDER_PATHS",
+    null
+   ]
+  ],
+  "package": "org.fdroid.basic",
+  "versionCode": "2000053",
+  "versionName": "2.0.3"
+ },
+ "org.schabi.newpipe_1017.apk": {
+  "certificates": [
+   "964dfa418e66390110b0c061a0497cbbd7395b8b2526bee4dece95597eb5e9d4"
+  ],
+  "metaData": [
+   [
+    "autoStoreLocales",
+    "true"
+   ],
+   [
+    "android.support.FILE_PROVIDER_PATHS",
+    null
+   ],
+   [
+    "android.webkit.WebView.MetricsOptOut",
+    "true"
+   ],
+   [
+    "com.samsung.android.keepalive.density",
+    "true"
+   ],
+   [
+    "com.samsung.android.multidisplay.keep_process_alive",
+    "true"
+   ],
+   [
+    "com.google.android.gms.car.application",
+    null
+   ],
+   [
+    "com.google.android.gms.car.notification.SmallIcon",
+    null
+   ],
+   [
+    "androidx.work.WorkManagerInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.emoji2.text.EmojiCompatInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.lifecycle.ProcessLifecycleInitializer",
+    "androidx.startup"
+   ],
+   [
+    "okhttp3.internal.platform.PlatformInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.profileinstaller.ProfileInstallerInitializer",
+    "androidx.startup"
+   ]
+  ],
+  "package": "org.schabi.newpipe",
+  "versionCode": "1017",
+  "versionName": "0.29.3"
+ },
+ "org.tasks_151414.apk": {
+  "certificates": [
+   "a038a055bf43b2659cbaf862808afd5e447d4d0e2749a10391910009cbd8dcfa"
+  ],
+  "metaData": [
+   [
+    "com.google.android.backup.api_key",
+    "@7F12009E"
+   ],
+   [
+    "android.appwidget.provider",
+    null
+   ],
+   [
+    "com.samsung.android.appwidget.provider",
+    null
+   ],
+   [
+    "autoStoreLocales",
+    "true"
+   ],
+   [
+    "androidx.emoji2.text.EmojiCompatInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.lifecycle.ProcessLifecycleInitializer",
+    "androidx.startup"
+   ],
+   [
+    "okhttp3.internal.platform.PlatformInitializer",
+    "androidx.startup"
+   ],
+   [
+    "androidx.profileinstaller.ProfileInstallerInitializer",
+    "androidx.startup"
+   ],
+   [
+    "android.support.FILE_PROVIDER_PATHS",
+    null
+   ],
+   [
+    "protocolVersion",
+    "2"
+   ],
+   [
+    "worldReadable",
+    "true"
+   ],
+   [
+    "description",
+    "Display a count of active tasks"
+   ],
+   [
+    "settingsActivity",
+    "org.tasks.dashclock.DashClockSettings"
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "android.app.shortcuts",
+    null
+   ],
+   [
+    "com.samsung.android.keepalive.density",
+    "true"
+   ],
+   [
+    "com.samsung.android.multidisplay.keep_process_alive",
+    "true"
+   ]
+  ],
+  "package": "org.tasks",
+  "versionCode": "151414",
+  "versionName": "15.14.2"
+ }
+}
