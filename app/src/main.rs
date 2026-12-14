@@ -49,6 +49,17 @@ enum Command {
     },
     /// Start RTSP server using Tuya Mobile SDK API
     Direct(Box<DirectFlags>),
+    /// Pan or tilt the camera of a bridge configuration
+    Ptz {
+        /// Bridge configuration (bridge-N.private.json)
+        config: PathBuf,
+        /// up, down, left, right or stop
+        #[arg(value_parser = ["up", "down", "left", "right", "stop"])]
+        direction: String,
+        /// Move for this many milliseconds, then stop (0: keep moving)
+        #[arg(long, default_value_t = 500)]
+        ms: u64,
+    },
     /// Private JSON stdin/stdout setup helper used by the assistant
     #[command(name = "setup-helper", hide = true)]
     SetupHelper {
@@ -168,18 +179,60 @@ fn expand_config_argument(args: &mut Vec<OsString>) {
     if !is_json {
         return;
     }
-    let Ok(data) = std::fs::read(&args[1]) else {
-        fail_and_exit("Cannot read local bridge configuration")
-    };
-    let Ok(flags) = serde_json::from_slice::<BTreeMap<String, String>>(&data) else {
-        fail_and_exit("Invalid bridge configuration")
-    };
+    let config = PathBuf::from(&args[1]);
     args.truncate(1);
-    args.push("direct".into());
+    args.extend(config_flags(&config).unwrap_or_else(|e| fail_and_exit(e)));
+}
+
+/// `direct --key value ...` from a bridge configuration file.
+fn config_flags(path: &std::path::Path) -> Result<Vec<OsString>, &'static str> {
+    let data = std::fs::read(path).map_err(|_| "Cannot read local bridge configuration")?;
+    let flags = serde_json::from_slice::<BTreeMap<String, String>>(&data)
+        .map_err(|_| "Invalid bridge configuration")?;
+    let mut args = vec![OsString::from("direct")];
     for (key, value) in flags {
         args.push(format!("--{key}").into());
         args.push(value.into());
     }
+    Ok(args)
+}
+
+/// The bridge arguments of a configuration file, validated like `direct`.
+pub fn direct_args(path: &std::path::Path) -> Result<momcozy_bridge::DirectArgs, String> {
+    let mut args = vec![OsString::from("momcozy-desktop")];
+    args.extend(config_flags(path)?);
+    match Cli::try_parse_from(args) {
+        Ok(Cli {
+            command: Command::Direct(flags),
+        }) => Ok((*flags).into()),
+        _ => Err("Invalid bridge configuration".into()),
+    }
+}
+
+pub fn ptz_command(direction: &str) -> Option<momcozy_bridge::Ptz> {
+    use momcozy_bridge::Ptz;
+    Some(match direction {
+        "up" => Ptz::Up,
+        "down" => Ptz::Down,
+        "left" => Ptz::Left,
+        "right" => Ptz::Right,
+        "stop" => Ptz::Stop,
+        _ => return None,
+    })
+}
+
+fn ptz(config: &std::path::Path, direction: &str, ms: u64) -> bool {
+    let run = || -> Result<(), String> {
+        let args = direct_args(config)?;
+        let command = ptz_command(direction).ok_or("unknown direction")?;
+        momcozy_bridge::ptz(&args, command).map_err(|e| e.to_string())?;
+        if command != momcozy_bridge::Ptz::Stop && ms > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(ms));
+            momcozy_bridge::ptz(&args, momcozy_bridge::Ptz::Stop).map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    };
+    run().map_err(|e| println!("{e}")).is_ok()
 }
 
 fn setup_helper(self_test: bool) -> bool {
@@ -234,6 +287,11 @@ fn execute(args: Vec<OsString>) -> bool {
             no_browser,
         } => wizard::command(&data_dir, no_browser),
         Command::Direct(flags) => momcozy_bridge::run_direct((*flags).into()).is_ok(),
+        Command::Ptz {
+            config,
+            direction,
+            ms,
+        } => ptz(&config, &direction, ms),
         Command::SetupHelper { self_test } => setup_helper(self_test),
     }
 }

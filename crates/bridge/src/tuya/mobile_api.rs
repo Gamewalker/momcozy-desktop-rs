@@ -320,6 +320,19 @@ impl MobileSdkClient {
         Ok(serde_json::from_value(raw)?)
     }
 
+    /// Set data points through the cloud, like the SDK's
+    /// `thing.m.device.dp.publish` (renamed to `smartlife.` on the wire).
+    /// `dps` is a JSON object keyed by DP id, sent as a string.
+    pub(crate) fn publish_dps(&self, device_id: &str, dps: &str) -> Result<()> {
+        let payload = go_json(&BTreeMap::from([
+            ("devId", device_id),
+            ("dps", dps),
+            ("gwId", device_id),
+        ]))?;
+        self.call("smartlife.m.device.dp.publish", "1.0", Some(&payload))
+            .map(drop)
+    }
+
     /// The MQTT password derived from the signing key and ecode (`MQTConfig`).
     pub(crate) fn derive_mqtt_password(&self, ecode: &str) -> String {
         let md5_sign_key = md5_hex(&self.signing_key);
@@ -561,6 +574,17 @@ mod tests {
         assert!(head.starts_with("post /api.json http/1.1\r\n"));
         assert!(head.contains("user-agent: thing-ua=app/android/1.8.0/sdk/6.7.0\r\n"));
         assert!(head.contains("content-type: application/x-www-form-urlencoded\r\n"));
+    }
+
+    #[test]
+    fn publish_dps_matches_the_sdk_request() {
+        let (_, form) = capture_request(|c| c.publish_dps("cam1", r#"{"119":"0"}"#));
+        assert_eq!(form["a"], "smartlife.m.device.dp.publish");
+        assert_eq!(form["v"], "1.0");
+        assert_eq!(
+            form["postData"],
+            r#"{"devId":"cam1","dps":"{\"119\":\"0\"}","gwId":"cam1"}"#
+        );
     }
 
     #[test]

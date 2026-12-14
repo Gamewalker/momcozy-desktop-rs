@@ -100,13 +100,43 @@ pub fn run_direct(args: DirectArgs) -> Result<(), Box<dyn std::error::Error + Se
     run_direct_with(args, storage_manager).map_err(Into::into)
 }
 
-fn run_direct_with(
-    args: DirectArgs,
-    storage_manager: Arc<storage::StorageManager>,
-) -> Result<(), Error> {
-    let rtsp_path = storage::sanitize_rtsp_path(&args.camera_name, &args.camera_id);
+/// Pan/tilt commands of the BM04, as the Momcozy app's direction pad sends
+/// them: a direction on `ptz_control` (DP 119) while held, `ptz_stop` (DP 116)
+/// on release. The camera has no zoom DP; the app's zoom is digital.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ptz {
+    Up,
+    Right,
+    Down,
+    Left,
+    Stop,
+}
 
-    let api_host = tuya::normalize_api_host(&args.api_host);
+impl Ptz {
+    fn dps(self) -> &'static str {
+        match self {
+            Ptz::Up => r#"{"119":"0"}"#,
+            Ptz::Right => r#"{"119":"2"}"#,
+            Ptz::Down => r#"{"119":"4"}"#,
+            Ptz::Left => r#"{"119":"6"}"#,
+            Ptz::Stop => r#"{"116":true}"#,
+        }
+    }
+}
+
+/// Send one pan/tilt command to the camera of a bridge configuration. A
+/// direction keeps the motor running until `Ptz::Stop`.
+pub fn ptz(
+    args: &DirectArgs,
+    command: Ptz,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    install_crypto_provider();
+    mobile_client(args)
+        .publish_dps(&args.camera_id, command.dps())
+        .map_err(Into::into)
+}
+
+fn mobile_client(args: &DirectArgs) -> tuya::MobileSdkClient {
     let mut client = tuya::MobileSdkClient::new(
         &args.signing_key,
         &args.sid,
@@ -114,11 +144,22 @@ fn run_direct_with(
         &args.device_id,
         &args.ch_key,
     );
-    client.base_url = tuya::api_base_url(&api_host);
+    client.base_url = tuya::api_base_url(&args.api_host);
     client.ecode = args.ecode.clone();
     client.partner_identity = args.partner.clone();
     client.package_name = args.package.clone();
     client.app_version = args.app_version.clone();
+    client
+}
+
+fn run_direct_with(
+    args: DirectArgs,
+    storage_manager: Arc<storage::StorageManager>,
+) -> Result<(), Error> {
+    let rtsp_path = storage::sanitize_rtsp_path(&args.camera_name, &args.camera_id);
+
+    let api_host = tuya::normalize_api_host(&args.api_host);
+    let mut client = mobile_client(&args);
 
     info!("Tuya API host: {}", api_host);
     info!("Verifying API access...");
