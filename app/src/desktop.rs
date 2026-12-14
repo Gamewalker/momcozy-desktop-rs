@@ -376,29 +376,66 @@ fn stream_url(cam: &Camera) -> String {
     )
 }
 
-fn spawn_player(player: &Path, cam: &Camera, url: &str) -> Result<(), String> {
+/// Start VLC for a camera; returns the loopback port of its remote-control
+/// interface, which the app uses for digital zoom.
+fn spawn_player(player: &Path, cam: &Camera, url: &str) -> Result<u16, String> {
+    let rc_port = std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|l| l.local_addr())
+        .map_err(|_| "cannot reserve a local port for VLC".to_string())?
+        .port();
     let mut vlc = Command::new(player);
     // macOS VLC has no --no-one-instance and exits on unknown options;
     // each process started from the bundle binary is its own instance.
     if !cfg!(target_os = "macos") {
         vlc.arg("--no-one-instance");
     }
-    vlc.args(["--rtsp-tcp", "--network-caching=500"])
+    vlc.args(["--rtsp-tcp", "--network-caching=500", "--extraintf=rc"])
+        .arg(format!("--rc-host=127.0.0.1:{rc_port}"))
         .arg(format!("--meta-title={}", cam.name))
         .arg(url);
+    if cfg!(windows) {
+        // Without it VLC opens a console window for the rc interface.
+        vlc.arg("--rc-quiet");
+    }
     let mut process = vlc
         .spawn()
         .map_err(|_| "cannot launch VLC; try --no-player".to_string())?;
     std::thread::spawn(move || {
         let _ = process.wait();
     });
-    Ok(())
+    Ok(rc_port)
+}
+
+/// VLC crop borders (left+top+right+bottom) showing the centre 1/`level` of
+/// the picture. VLC 3 shifts the `WxH+X+Y` form on HEVC, the border form not.
+// shortcut: assumes the BM04 main stream (1920x1080); read the size from VLC if other cameras appear.
+fn crop_command(level: u32) -> String {
+    let level = level.clamp(1, 8);
+    let (x, y) = ((1920 - 1920 / level) / 2, (1080 - 1080 / level) / 2);
+    format!("vcrop {x}+{y}+{x}+{y}\n")
+}
+
+fn configured_camera(dir: &Path, index: usize) -> Result<Camera, String> {
+    load_cameras(dir)?
+        .into_iter()
+        .nth(index)
+        .ok_or_else(|| format!("camera {} is not configured", index + 1))
+}
+
+/// Pan or tilt a configured camera; a direction runs until `Ptz::Stop`.
+pub fn ptz(dir: &Path, index: usize, command: momcozy_bridge::Ptz) -> Result<(), String> {
+    let cam = configured_camera(dir, index)?;
+    let args = crate::direct_args(&cam.config)?;
+    momcozy_bridge::ptz(&args, command)
+        .map_err(|e| format!("{}: camera control failed: {e}", cam.name))
 }
 
 /// Camera bridges started on demand from the app window.
 #[derive(Default)]
 pub struct Viewer {
     bridges: Mutex<Vec<(String, ChildBridge)>>,
+    /// VLC remote-control port per camera name.
+    players: Mutex<std::collections::HashMap<String, u16>>,
     opening: Mutex<()>,
 }
 
@@ -500,9 +537,33 @@ impl Viewer {
             }
         }
         let url = stream_url(cam);
-        spawn_player(player, cam, &url)?;
+        let rc_port = spawn_player(player, cam, &url)?;
+        self.players
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(cam.name.clone(), rc_port);
         log(format!("{}: {url} opened in VLC", cam.name));
         Ok(true)
+    }
+
+    /// Digital zoom in the camera's VLC window (the BM04 has no optical zoom).
+    pub fn zoom(&self, dir: &Path, index: usize, level: u32) -> Result<(), String> {
+        let cam = configured_camera(dir, index)?;
+        let port = self
+            .players
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&cam.name)
+            .copied()
+            .ok_or_else(|| format!("{}: open the camera first", cam.name))?;
+        let closed = || format!("{}: VLC is closed; open the camera again", cam.name);
+        let mut rc = TcpStream::connect_timeout(
+            &SocketAddr::from(([127, 0, 0, 1], port)),
+            Duration::from_secs(2),
+        )
+        .map_err(|_| closed())?;
+        rc.write_all(crop_command(level).as_bytes())
+            .map_err(|_| closed())
     }
 }
 
@@ -754,6 +815,16 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         platform::protect_directory(dir.path()).expect("protect");
         fs::write(dir.path().join("probe"), "test").expect("write after protect");
+    }
+
+    #[test]
+    fn zoom_crops_the_centre() {
+        assert_eq!(crop_command(1), "vcrop 0+0+0+0\n");
+        assert_eq!(crop_command(2), "vcrop 480+270+480+270\n");
+        assert_eq!(crop_command(4), "vcrop 720+405+720+405\n");
+        assert_eq!(crop_command(0), crop_command(1));
+        assert_eq!(crate::ptz_command("left"), Some(momcozy_bridge::Ptz::Left));
+        assert_eq!(crate::ptz_command("zoom"), None);
     }
 
     #[test]

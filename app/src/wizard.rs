@@ -388,6 +388,39 @@ impl Server {
             self.open_cameras(self.viewer_dir(), Some(which), false);
             return write_json(&json!({"ok": true}));
         }
+        if command == "ptz" || command == "zoom" {
+            let index = input
+                .get("camera")
+                .and_then(Value::as_u64)
+                .and_then(|i| usize::try_from(i).ok());
+            let direction = input
+                .get("direction")
+                .and_then(Value::as_str)
+                .and_then(crate::ptz_command);
+            let level = input
+                .get("level")
+                .and_then(Value::as_u64)
+                .and_then(|l| u32::try_from(l).ok())
+                .filter(|l| (1..=8).contains(l));
+            let (dir, viewer) = (PathBuf::from(self.viewer_dir()), self.viewer.clone());
+            let control = match (index, command.as_str(), direction, level) {
+                (Some(i), "ptz", Some(d), _) => {
+                    tokio::task::spawn_blocking(move || desktop::ptz(&dir, i, d))
+                }
+                (Some(i), "zoom", _, Some(l)) => {
+                    tokio::task::spawn_blocking(move || viewer.zoom(&dir, i, l))
+                }
+                _ => return http_error(StatusCode::BAD_REQUEST, "Invalid camera control"),
+            };
+            return write_json(&match control.await {
+                Ok(Ok(())) => json!({"ok": true}),
+                Ok(Err(e)) => {
+                    desktop::log(format!("Error: {e}"));
+                    json!({"ok": false, "message": e})
+                }
+                Err(_) => json!({"ok": false, "message": "Camera control failed."}),
+            });
+        }
         if command == "close" {
             // Shutdown also cancels a running setup operation.
             self.shutdown.cancel();

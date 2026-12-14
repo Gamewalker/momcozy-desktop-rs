@@ -26,7 +26,7 @@ The macOS app is not notarized by Apple. On the first start macOS blocks it: ope
 
 ## Daily use
 
-Start the executable again: the app opens in your browser as a single window. Click **Kamera 1 öffnen**, **Kamera 2 öffnen** or **Beide Kameras öffnen** to watch in VLC; the log below the buttons shows progress and errors. **Assistent neu starten** reopens setup. Use **Kamera-Originalton · für VLC** for sound. Keep the window open during playback; **Beenden** or closing the window (after two minutes) stops the camera connections.
+Start the executable again: the app opens in your browser as a single window. Click **Kamera 1 öffnen**, **Kamera 2 öffnen** or **Beide Kameras öffnen** to watch in VLC; the log below the buttons shows progress and errors. Under **Steuerung**, hold an arrow to pan or tilt the selected camera; it stops when you release. **1×**, **2×** and **4×** zoom digitally in the camera's VLC window (the BM04 has no optical zoom). From a terminal, `momcozy-desktop ptz <bridge-N.private.json> up|down|left|right|stop [--ms 500]` moves a camera without the window. **Assistent neu starten** reopens setup. Use **Kamera-Originalton · für VLC** for sound. Keep the window open during playback; **Beenden** or closing the window (after two minutes) stops the camera connections.
 
 Default configuration folder: `%USERPROFILE%\.momcozy-desktop` on Windows; `~/.momcozy-desktop` on Linux/macOS.
 

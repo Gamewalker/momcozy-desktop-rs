@@ -24,7 +24,7 @@ Eine funktionierende App-Version wird lokal gespeichert und bei Bedarf automatis
 
 ## Danach
 
-Die EXE, die macOS-App beziehungsweise `./momcozy-desktop` öffnet die App als einzelnes Browserfenster. Mit **Kamera 1 öffnen**, **Kamera 2 öffnen** oder **Beide Kameras öffnen** startest du die Wiedergabe in VLC; das Protokoll darunter zeigt Fortschritt und Fehler. **Assistent neu starten** öffnet die Einrichtung erneut. Das Fenster während der Wiedergabe geöffnet lassen; **Beenden** oder das Schließen des Fensters (nach zwei Minuten) beendet die Kameraverbindungen.
+Die EXE, die macOS-App beziehungsweise `./momcozy-desktop` öffnet die App als einzelnes Browserfenster. Mit **Kamera 1 öffnen**, **Kamera 2 öffnen** oder **Beide Kameras öffnen** startest du die Wiedergabe in VLC; das Protokoll darunter zeigt Fortschritt und Fehler. Unter **Steuerung** bewegst du die gewählte Kamera, solange du einen Pfeil gedrückt hältst; beim Loslassen stoppt sie. **1×**, **2×** und **4×** zoomen digital im VLC-Fenster der Kamera (die BM04 hat keinen optischen Zoom). **Assistent neu starten** öffnet die Einrichtung erneut. Das Fenster während der Wiedergabe geöffnet lassen; **Beenden** oder das Schließen des Fensters (nach zwei Minuten) beendet die Kameraverbindungen.
 
 Einrichtung erneut öffnen: in der App auf **Assistent neu starten** klicken.
 
