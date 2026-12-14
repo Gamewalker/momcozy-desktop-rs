@@ -12,12 +12,12 @@
 
 ## First start
 
-Install [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave. Have your Google account and Momcozy DE/EU login ready; cameras must already be paired in the Momcozy app.
+Install [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave (only for the Google sign-in). The app runs in its own window built on the system WebView: nothing to install on macOS and current Windows 10/11 (which include the Microsoft Edge WebView2 Runtime; otherwise install it from Microsoft). Linux needs WebKitGTK 4.1 and GTK 3, for example `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0` on Debian/Ubuntu (22.04 or newer). If the window cannot open, the app opens in your browser instead. Have your Google account and Momcozy DE/EU login ready; cameras must already be paired in the Momcozy app.
 
 **Momcozy sign-in requires an email address and a password set for the Momcozy account. Google or Facebook sign-in is not supported.** The separate Google sign-in is used to download the app from Google Play.
 
 - **Windows:** double-click `momcozy-desktop.exe`.
-- **macOS app:** open the `.dmg`, drag **Momcozy Desktop** to **Applications** and start it from there. It opens in your browser.
+- **macOS app:** open the `.dmg`, drag **Momcozy Desktop** to **Applications** and start it from there.
 - **Linux/macOS archive:** open a terminal in the extracted folder and run `./momcozy-desktop`.
 
 In the [setup assistant](SETUP.md), select **Über Google Play anmelden und laden**, sign in to Google, then enter your Momcozy login. Choose desktop playback and click **Kameras einrichten → Kameras jetzt starten**.
@@ -26,7 +26,7 @@ The macOS app is not notarized by Apple. On the first start macOS blocks it: ope
 
 ## Daily use
 
-Start the executable again: the app opens in your browser as a single window. Click **Kamera 1 öffnen**, **Kamera 2 öffnen** or **Beide Kameras öffnen** to watch in VLC; the log below the buttons shows progress and errors. Under **Steuerung**, hold an arrow to pan or tilt the selected camera; it stops when you release. **1×**, **2×** and **4×** zoom digitally in the camera's VLC window (the BM04 has no optical zoom). From a terminal, `momcozy-desktop ptz <bridge-N.private.json> up|down|left|right|stop [--ms 500]` moves a camera without the window. **Assistent neu starten** reopens setup. Use **Kamera-Originalton · für VLC** for sound. Keep the window open during playback; **Beenden** or closing the window (after two minutes) stops the camera connections.
+Start the executable again: the app opens in its own window. Click **Kamera 1 öffnen**, **Kamera 2 öffnen** or **Beide Kameras öffnen** to watch in VLC; the log below the buttons shows progress and errors. Under **Steuerung**, hold an arrow to pan or tilt the selected camera; it stops when you release. **1×**, **2×** and **4×** zoom digitally in the camera's VLC window (the BM04 has no optical zoom). From a terminal, `momcozy-desktop ptz <bridge-N.private.json> up|down|left|right|stop [--ms 500]` moves a camera without the window. **Assistent neu starten** reopens setup. Use **Kamera-Originalton · für VLC** for sound. Keep the window open during playback; **Beenden**, **Cmd+Q** on macOS or closing the window stops the camera connections.
 
 Default configuration folder: `%USERPROFILE%\.momcozy-desktop` on Windows; `~/.momcozy-desktop` on Linux/macOS.
 

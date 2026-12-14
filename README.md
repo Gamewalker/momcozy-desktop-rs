@@ -8,7 +8,7 @@ This is a Rust port of the desktop variant of [Momcozy-Desktop-and-HACS](https:/
 
 ## Get started
 
-You need a BM04 already paired in the Momcozy app, your Momcozy DE/EU login, a Google account, [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave.
+You need a BM04 already paired in the Momcozy app, your Momcozy DE/EU login, a Google account, [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave for the Google sign-in. Linux also needs WebKitGTK 4.1 ([details](docs/BINARIES.md#first-start)).
 
 **Momcozy sign-in requires an email address and a password set for the Momcozy account. Google or Facebook sign-in is not supported.** The separate Google sign-in is used to download the app from Google Play.
 
@@ -16,7 +16,7 @@ You need a BM04 already paired in the Momcozy app, your Momcozy DE/EU login, a G
 2. **Windows:** double-click `momcozy-desktop.exe`. **macOS:** open the `.dmg`, drag **Momcozy Desktop** to Applications and start it (first start: **System Settings → Privacy & Security → Open Anyway**). **Linux:** run `./momcozy-desktop` in the extracted folder.
 3. In the setup assistant, select **Über Google Play anmelden und laden**. Click **App vorbereiten** and sign in to Google.
 4. Enter your Momcozy login. Choose **Auf diesem Desktop mit VLC**, then **Kameras einrichten**.
-5. Click **Kameras jetzt starten**. Keep the app's browser window open during playback; it has buttons for each camera, the log and **Beenden**.
+5. Click **Kameras jetzt starten**. Keep the app window open during playback; it has buttons for each camera, the log and **Beenden**.
 
 An internet connection is required for camera login and connection setup.
 

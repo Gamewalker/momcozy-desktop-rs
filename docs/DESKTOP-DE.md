@@ -6,16 +6,16 @@ BM04-Kameras mit Bild und Ton auf Windows, Linux oder macOS ansehen.
 
 - Kameras in der Momcozy-App mit deinem Konto koppeln.
 - Momcozy-Zugangsdaten für DE/EU und ein Google-Konto bereithalten.
-- [VLC](https://www.videolan.org/vlc/) und Chrome, Edge, Chromium oder Brave installieren.
+- [VLC](https://www.videolan.org/vlc/) und Chrome, Edge, Chromium oder Brave (nur für die Google-Anmeldung) installieren. Die App läuft in einem eigenen Fenster mit der WebView des Systems: unter macOS und aktuellem Windows 10/11 ist nichts zu installieren (sonst die Microsoft Edge WebView2 Runtime). Linux braucht WebKitGTK 4.1 und GTK 3, z. B. `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0` (Debian/Ubuntu ab 22.04).
 - [Aktuelles Paket herunterladen](https://github.com/Gamewalker/momcozy-desktop-rs/releases/latest). Für macOS die `.dmg` öffnen und **Momcozy Desktop** in den Ordner **Programme** ziehen; sonst das Archiv vollständig entpacken.
 
 **Für die Momcozy-Anmeldung brauchst du eine E-Mail-Adresse und ein gesetztes Passwort für dein Momcozy-Konto. Die Anmeldung über Google oder Facebook wird nicht unterstützt.** Die separate Google-Anmeldung dient dem App-Download aus Google Play.
 
 ## Einrichten
 
-1. **Windows:** `momcozy-desktop.exe` doppelklicken. **macOS:** **Momcozy Desktop** aus Programme starten; die App öffnet sich im Browser. Beim ersten Start blockiert macOS die nicht von Apple notarisierte App: unter **Systemeinstellungen → Datenschutz & Sicherheit** (macOS 11 und 12: **Systemeinstellungen → Sicherheit → Allgemein**) auf **Dennoch öffnen** klicken. **Linux:** im entpackten Ordner `./momcozy-desktop` ausführen.
+1. **Windows:** `momcozy-desktop.exe` doppelklicken. **macOS:** **Momcozy Desktop** aus Programme starten. Beim ersten Start blockiert macOS die nicht von Apple notarisierte App: unter **Systemeinstellungen → Datenschutz & Sicherheit** (macOS 11 und 12: **Systemeinstellungen → Sicherheit → Allgemein**) auf **Dennoch öffnen** klicken. **Linux:** im entpackten Ordner `./momcozy-desktop` ausführen.
 2. **Über Google Play anmelden und laden** wählen.
-3. **App vorbereiten** anklicken und im Browser bei Google anmelden.
+3. **App vorbereiten** anklicken und im separaten Google-Fenster anmelden.
 4. Momcozy-E-Mail-Adresse und Passwort eingeben.
 5. **Auf diesem Desktop mit VLC** und **Kamera-Originalton · für VLC** wählen.
 6. **Kameras einrichten → Kameras jetzt starten** anklicken.
@@ -24,7 +24,7 @@ Eine funktionierende App-Version wird lokal gespeichert und bei Bedarf automatis
 
 ## Danach
 
-Die EXE, die macOS-App beziehungsweise `./momcozy-desktop` öffnet die App als einzelnes Browserfenster. Mit **Kamera 1 öffnen**, **Kamera 2 öffnen** oder **Beide Kameras öffnen** startest du die Wiedergabe in VLC; das Protokoll darunter zeigt Fortschritt und Fehler. Unter **Steuerung** bewegst du die gewählte Kamera, solange du einen Pfeil gedrückt hältst; beim Loslassen stoppt sie. **1×**, **2×** und **4×** zoomen digital im VLC-Fenster der Kamera (die BM04 hat keinen optischen Zoom). **Assistent neu starten** öffnet die Einrichtung erneut. Das Fenster während der Wiedergabe geöffnet lassen; **Beenden** oder das Schließen des Fensters (nach zwei Minuten) beendet die Kameraverbindungen.
+Die EXE, die macOS-App beziehungsweise `./momcozy-desktop` öffnet die App in einem eigenen Fenster. Mit **Kamera 1 öffnen**, **Kamera 2 öffnen** oder **Beide Kameras öffnen** startest du die Wiedergabe in VLC; das Protokoll darunter zeigt Fortschritt und Fehler. Unter **Steuerung** bewegst du die gewählte Kamera, solange du einen Pfeil gedrückt hältst; beim Loslassen stoppt sie. **1×**, **2×** und **4×** zoomen digital im VLC-Fenster der Kamera (die BM04 hat keinen optischen Zoom). **Assistent neu starten** öffnet die Einrichtung erneut. Das Fenster während der Wiedergabe geöffnet lassen; **Beenden**, **Cmd+Q** unter macOS oder das Schließen des Fensters beendet die Kameraverbindungen.
 
 Einrichtung erneut öffnen: in der App auf **Assistent neu starten** klicken.
 

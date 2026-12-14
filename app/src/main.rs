@@ -1,10 +1,11 @@
 //! `momcozy-desktop`: setup assistant, VLC viewer and per-camera bridge
 //! (port of `bridge/main.go` and `bridge/cmd/root.go`, desktop commands only).
-// The app runs in a browser window; Windows opens no console for it.
+// The app runs in its own window; Windows opens no console for it.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod desktop;
 mod gojson;
 mod platform;
+mod window;
 mod wizard;
 
 use std::collections::BTreeMap;
@@ -43,7 +44,7 @@ enum Command {
         /// Private configuration directory
         #[arg(long = "data-dir", default_value_os_t = default_data_dir())]
         data_dir: PathBuf,
-        /// Print the local setup URL without opening a browser
+        /// Print the local setup URL without opening the app window
         #[arg(long = "no-browser")]
         no_browser: bool,
     },
