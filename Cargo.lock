@@ -2542,7 +2542,7 @@ dependencies = [
 
 [[package]]
 name = "momcozy-apk"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "dsa",
  "flate2",
@@ -2562,7 +2562,7 @@ dependencies = [
 
 [[package]]
 name = "momcozy-bridge"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2590,11 +2590,11 @@ dependencies = [
 
 [[package]]
 name = "momcozy-common"
-version = "0.5.0"
+version = "0.5.1"
 
 [[package]]
 name = "momcozy-desktop"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "axum",
  "clap",
@@ -2624,7 +2624,7 @@ dependencies = [
 
 [[package]]
 name = "momcozy-play"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -2643,7 +2643,7 @@ dependencies = [
 
 [[package]]
 name = "momcozy-setup"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "argon2",
  "base64 0.22.1",
