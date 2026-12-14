@@ -1,0 +1,15 @@
+{
+  "cameras": [
+    {
+      "userKey": "k",
+      "deviceId": "d",
+      "deviceName": "Erik",
+      "category": "sp",
+      "rtspPath": "/Erik",
+      "productId": "",
+      "uuid": "",
+      "skill": "{\"a\":1}"
+    }
+  ],
+  "lastUpdated": "2026-01-02T03:04:05Z"
+}

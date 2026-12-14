@@ -10,3 +10,27 @@ publish = false
 workspace = true
 
 [dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+bytes = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+hex = "0.4"
+hmac = "0.12"
+md-5 = "0.10"
+rand = "0.9"
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "gzip", "http2"] }
+rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-native-certs = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+socket2 = "0.6"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "net", "signal", "macros"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+webrtc = "0.17.4"
+which = "8"
+
+[target.'cfg(windows)'.dependencies]
+win32job = "2"
