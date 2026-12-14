@@ -11,11 +11,11 @@ trap 'rm -rf "$work"' EXIT
 app="$work/dmg/Momcozy Desktop.app"
 mkdir -p "$app/Contents/MacOS"
 cp "$binary" "$app/Contents/MacOS/momcozy-desktop"
-# Finder starts apps without a terminal, but the viewer prints its status there
-# and stops with Ctrl+C, so open the program in a Terminal window.
+# The program shows its window in the browser. Start it in the background so
+# the launcher exits and a later double-click can open another window.
 cat > "$app/Contents/MacOS/launcher" <<'LAUNCHER'
 #!/bin/sh
-exec open -a Terminal "$(dirname "$0")/momcozy-desktop"
+"$(dirname "$0")/momcozy-desktop" </dev/null >/dev/null 2>&1 &
 LAUNCHER
 chmod 755 "$app/Contents/MacOS/launcher" "$app/Contents/MacOS/momcozy-desktop"
 mkdir -p "$app/Contents/Resources"
@@ -34,6 +34,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$version</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>LSUIElement</key><true/>
 </dict>
 </plist>
 PLIST

@@ -18,23 +18,18 @@
 5. Select **Auf diesem Desktop mit VLC** and **Kamera-Originalton · für VLC**.
 6. Click **Kameras einrichten**, then **Kameras jetzt starten**.
 
-Keep the program window open. Later, starting the executable opens your configured cameras.
+Keep the app window open during playback. Later, starting the executable opens the app with buttons for your configured cameras.
 
 ## Reopen setup
 
-Run from the extracted package folder:
-
-- Windows: `.\momcozy-desktop.exe setup`
-- Linux/macOS: `./momcozy-desktop setup`
-
-For a separate installation, choose an empty **Privater Zielordner**. As an alternative to Google Play, the assistant can upload a matching base APK and ARM64 APK directly.
+Click **Assistent neu starten** in the app window. For a separate installation, choose an empty **Privater Zielordner**. As an alternative to Google Play, the assistant can upload a matching base APK and ARM64 APK directly.
 
 ## Quick fixes
 
 | Problem | Action |
 | --- | --- |
 | Google sign-in fails | Retry **App vorbereiten** and finish signing in within four minutes. |
-| VLC does not open | Install VLC and restart the desktop program. |
+| VLC does not open | Install VLC, then click the camera button again. The app log shows the reason. |
 | Session expired | Reopen setup, create a fresh configuration in an empty target folder and start it. |
 
 [Start and update](BINARIES.md)

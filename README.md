@@ -16,7 +16,7 @@ You need a BM04 already paired in the Momcozy app, your Momcozy DE/EU login, a G
 2. **Windows:** double-click `momcozy-desktop.exe`. **macOS:** open the `.dmg`, drag **Momcozy Desktop** to Applications and start it (first start: **System Settings → Privacy & Security → Open Anyway**). **Linux:** run `./momcozy-desktop` in the extracted folder.
 3. In the setup assistant, select **Über Google Play anmelden und laden**. Click **App vorbereiten** and sign in to Google.
 4. Enter your Momcozy login. Choose **Auf diesem Desktop mit VLC**, then **Kameras einrichten**.
-5. Click **Kameras jetzt starten**. Keep the program window open during playback.
+5. Click **Kameras jetzt starten**. Keep the app's browser window open during playback; it has buttons for each camera, the log and **Beenden**.
 
 An internet connection is required for camera login and connection setup.
 
