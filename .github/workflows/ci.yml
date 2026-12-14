@@ -66,7 +66,9 @@ jobs:
           if [[ "${{ matrix.target }}" == darwin-* ]]; then
             # Drag-to-Applications disk image with "Momcozy Desktop.app".
             ../packaging/macos/make-dmg.sh "../target/release/$exe" "$version" "$stem.dmg" "$stem/LICENSE" "$stem/NOTICE.md" "$stem/licenses/THIRD-PARTY-LICENSES.html"
-            mount=$(hdiutil attach -nobrowse -readonly "$stem.dmg" | tail -1 | cut -f3-)
+            # Fixed mount point: parsing hdiutil's output breaks on some runners.
+            mount=$(mktemp -d)
+            hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$stem.dmg" >/dev/null
             codesign --verify --deep --strict "$mount/Momcozy Desktop.app"
             "$mount/Momcozy Desktop.app/Contents/MacOS/momcozy-desktop" --version
             test -L "$mount/Applications"
