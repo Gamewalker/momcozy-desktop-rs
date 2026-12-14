@@ -7,8 +7,8 @@
 | Windows Intel/AMD 64-bit | `windows-amd64.zip` |
 | Linux Intel/AMD 64-bit | `linux-amd64.tar.gz` |
 | Linux ARM64 | `linux-arm64.tar.gz` |
-| macOS Intel | `darwin-amd64.tar.gz` |
-| macOS Apple Silicon | `darwin-arm64.tar.gz` |
+| macOS Apple Silicon | `darwin-arm64.dmg` (app) or `darwin-arm64.tar.gz` |
+| macOS Intel | `darwin-amd64.dmg` (app) or `darwin-amd64.tar.gz` |
 
 ## First start
 
@@ -17,11 +17,12 @@ Install [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave
 **Momcozy sign-in requires an email address and a password set for the Momcozy account. Google or Facebook sign-in is not supported.** The separate Google sign-in is used to download the app from Google Play.
 
 - **Windows:** double-click `momcozy-desktop.exe`.
-- **Linux/macOS:** open a terminal in the extracted folder and run `./momcozy-desktop`.
+- **macOS app:** open the `.dmg`, drag **Momcozy Desktop** to **Applications** and start it from there. It opens a Terminal window that shows the camera status.
+- **Linux/macOS archive:** open a terminal in the extracted folder and run `./momcozy-desktop`.
 
 In the [setup assistant](SETUP.md), select **Über Google Play anmelden und laden**, sign in to Google, then enter your Momcozy login. Choose desktop playback and click **Kameras einrichten → Kameras jetzt starten**.
 
-On macOS, allow the downloaded app under **System Settings → Privacy & Security** if prompted.
+The macOS app is not notarized by Apple. On the first start macOS blocks it: open **System Settings → Privacy & Security**, click **Open Anyway** next to Momcozy Desktop and confirm.
 
 ## Daily use
 

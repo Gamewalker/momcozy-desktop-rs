@@ -12,8 +12,8 @@ You need a BM04 already paired in the Momcozy app, your Momcozy DE/EU login, a G
 
 **Momcozy sign-in requires an email address and a password set for the Momcozy account. Google or Facebook sign-in is not supported.** The separate Google sign-in is used to download the app from Google Play.
 
-1. Download the package for your computer and extract it.
-2. **Windows:** double-click `momcozy-desktop.exe`. **Linux/macOS:** run `./momcozy-desktop` in the extracted folder.
+1. Download the package for your computer and extract it (macOS: the `.dmg`).
+2. **Windows:** double-click `momcozy-desktop.exe`. **macOS:** open the `.dmg`, drag **Momcozy Desktop** to Applications and start it (first start: **System Settings → Privacy & Security → Open Anyway**). **Linux:** run `./momcozy-desktop` in the extracted folder.
 3. In the setup assistant, select **Über Google Play anmelden und laden**. Click **App vorbereiten** and sign in to Google.
 4. Enter your Momcozy login. Choose **Auf diesem Desktop mit VLC**, then **Kameras einrichten**.
 5. Click **Kameras jetzt starten**. Keep the program window open during playback.
