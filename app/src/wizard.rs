@@ -388,13 +388,14 @@ impl Server {
             self.open_cameras(self.viewer_dir(), Some(which), false);
             return write_json(&json!({"ok": true}));
         }
-        let Some((ctx, _finish)) = self.begin_operation() else {
-            return busy();
-        };
         if command == "close" {
+            // Shutdown also cancels a running setup operation.
             self.shutdown.cancel();
             return write_json(&json!({"ok": true}));
         }
+        let Some((ctx, _finish)) = self.begin_operation() else {
+            return busy();
+        };
         if command == "launch" {
             let Ok(mut state) = self.state.lock() else {
                 return write_json(&fail("setup_failed", "Setup state unavailable."));
@@ -1195,6 +1196,43 @@ mod tests {
             status == StatusCode::OK && body.contains(r#""prepared":true"#),
             "retry failed: {status} {body}"
         );
+    }
+
+    #[cfg(unix)]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn quit_during_setup_cancels_the_helper() {
+        let helper_dir = tempfile::tempdir().expect("tempdir");
+        let data = tempfile::tempdir().expect("tempdir");
+        let marker = helper_dir.path().join("started");
+        let script = format!(
+            "#!/bin/sh\n: > '{m}'\nwhile :; do sleep 1; done\n",
+            m = marker.display()
+        );
+        let s = server(
+            script_helper(helper_dir.path(), &script),
+            &data.path().to_string_lossy(),
+        );
+        let setup = tokio::spawn({
+            let s = s.clone();
+            async move { send(&s, upload_request(None, true)).await }
+        });
+        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        while !marker.exists() {
+            assert!(std::time::Instant::now() < deadline, "helper did not start");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        let close = api(
+            "127.0.0.1:12345",
+            ORIGIN,
+            "secret",
+            r#"{"command":"close"}"#,
+        );
+        assert_eq!(send(&s, close).await.0, StatusCode::OK);
+        let (_, body) = tokio::time::timeout(Duration::from_secs(2), setup)
+            .await
+            .expect("setup did not stop on quit")
+            .expect("join");
+        assert!(body.contains("helper_cancelled"), "{body}");
     }
 
     #[tokio::test]

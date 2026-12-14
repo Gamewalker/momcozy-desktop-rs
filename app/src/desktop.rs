@@ -446,6 +446,9 @@ impl Viewer {
         let exe =
             std::env::current_exe().map_err(|_| "cannot locate viewer executable".to_string())?;
         for &index in which.unwrap_or(&all) {
+            if ctx.sleep(Duration::ZERO) {
+                return Ok(());
+            }
             let Some(cam) = cameras.get(index) else {
                 log(format!("Error: camera {} is not configured", index + 1));
                 continue;
