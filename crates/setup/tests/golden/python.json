@@ -1,0 +1,820 @@
+{
+ "rsa": {
+  "n": "158593859821784100700793498149714927187008202296796408589356513644655661059364716621230415715080321356383459724430929491919861218410197453763378835621155242826910672068999894214129583985745233007069204877640882936411537901822615600112274697640436283028744313422670941205918822801231184643382246925376421156567",
+  "e": "65537",
+  "d": "67026759377813693352008457997021591669221251922069471063795973494814722981251566610843341234360662540688604413496008133835792239918300335296673131041011294658890963699141060460451471632363648887168489606356031196367591050165309227920533346079321750220528848309812080535099499785350143126758456145753916698913",
+  "p": "12844304327243221111869342807016823025751442550764697086623348004439005891699252531755174272038562185666021134977290345910843683417866871854231917636783161",
+  "q": "12347407518630724710592436134454292397987146572398316198056281714751910381534254645321627096097156182478303400563452405321610501325513662210859959093468047"
+ },
+ "configure": {
+  "response": {
+   "ok": true,
+   "cameraCount": 2,
+   "dataDir": "/private/var/folders/w5/sq41dpkj1xj0t2py3z7rhzg80000gn/T/tmps2pb19n2/configure",
+   "cameras": [
+    {
+     "name": "bm04_1",
+     "host": "127.0.0.1",
+     "port": 21000,
+     "path": "bm04_1",
+     "configFile": "bridge-1.private.json"
+    },
+    {
+     "name": "bm04_2",
+     "host": "127.0.0.1",
+     "port": 21001,
+     "path": "bm04_2",
+     "configFile": "bridge-2.private.json"
+    }
+   ],
+   "appVersion": "3.4.0"
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://app-api.mcozycloud.com/api/app/user/login/v3",
+    "headers": [
+     [
+      "Content-length",
+      "155"
+     ],
+     [
+      "Host",
+      "app-api.mcozycloud.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ],
+     [
+      "Content-type",
+      "application/json"
+     ],
+     [
+      "Client",
+      "Android"
+     ],
+     [
+      "Version",
+      "3.4.0"
+     ],
+     [
+      "X-cozy-appid",
+      "momcozy-0719"
+     ],
+     [
+      "Countrycode",
+      "DE"
+     ],
+     [
+      "Language",
+      "de"
+     ],
+     [
+      "Zoneid",
+      "Europe/Berlin"
+     ]
+    ],
+    "body": "{\"type\": 1, \"email\": \"user@example.org\", \"phone\": \"\", \"password\": \"HOblR7GnvkKr3BGXwAkx5vdYTXReOqNPD1eSqVoGR+k=\", \"platForm\": \"BREAST_PUMP\", \"remember\": 0}"
+   },
+   {
+    "method": "GET",
+    "url": "https://app-api.mcozycloud.com/api/app/third/tuya/user",
+    "headers": [
+     [
+      "Host",
+      "app-api.mcozycloud.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ],
+     [
+      "Content-type",
+      "application/json"
+     ],
+     [
+      "Client",
+      "Android"
+     ],
+     [
+      "Version",
+      "3.4.0"
+     ],
+     [
+      "X-cozy-appid",
+      "momcozy-0719"
+     ],
+     [
+      "Countrycode",
+      "DE"
+     ],
+     [
+      "Language",
+      "de"
+     ],
+     [
+      "Zoneid",
+      "Europe/Berlin"
+     ],
+     [
+      "Authorization",
+      "Bearer momcozy-token"
+     ]
+    ],
+    "body": null
+   },
+   {
+    "method": "GET",
+    "url": "https://app-api.mcozycloud.com/api/app/device/queryDevices?pageNum=1&pageSize=50",
+    "headers": [
+     [
+      "Host",
+      "app-api.mcozycloud.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ],
+     [
+      "Authorization",
+      "Bearer momcozy-token"
+     ],
+     [
+      "Client",
+      "Android"
+     ],
+     [
+      "Version",
+      "3.4.0"
+     ],
+     [
+      "X-cozy-appid",
+      "momcozy-0719"
+     ],
+     [
+      "Countrycode",
+      "DE"
+     ]
+    ],
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "393"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=thing.m.user.username.token.get&v=2.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=1194179a1da023a629ac2fb235b83bbe&lang=en&time=1700000000&requestId=41c447ca-4dd0-43d6-99dc-5fe265e86bee&et=0.0.1&chKey=e4e1fc66&postData=%7B%22countryCode%22%3A%22EU%22%2C%22username%22%3A%22eu123%22%2C%22isUid%22%3Atrue%7D&sign=6c272ff4e9921f1261ab971b70e2381dfd22fe3491a060362c4ccd13c89ebedc"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "782"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=thing.m.user.uid.password.login.reg&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=1194179a1da023a629ac2fb235b83bbe&lang=en&time=1700000000&requestId=71f477fa-7d00-4306-890c-8f1295189b1e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22countryCode%22%3A%22EU%22%2C%22uid%22%3A%22eu123%22%2C%22passwd%22%3A%224e94500ff506dd4d6ea5b25b995312112434c0c0c8b4be34f54ce07d2d2316a4d358c0361a74c8c483ea88e673fc59ad46cbef2f10e341924890c3f58c2fc95373e8804695e9a6e2f91a0f26c72300a6e580d7d7dbbe4705856c68c1548035ce955cc1196f6ee9cc732e422cc37415eb9e05e3948dcc540d563ff848357a5222%22%2C%22token%22%3A%22tok-1%22%2C%22ifencrypt%22%3A1%2C%22createGroup%22%3Afalse%2C%22options%22%3A%22%7B%5C%22group%5C%22%3A+1%7D%22%7D&sign=dbc8cf1cd34f15bb4aa45c914716b9a893c86c604db153753f750c10c2cd98c5"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "334"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=tuya.m.device.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=1194179a1da023a629ac2fb235b83bbe&lang=en&time=1700000000&requestId=a124a72a-ad30-4336-b93c-bf42c548cb4e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf111%22%7D&sid=sid-1&sign=a0e7c487a39fe74671e408ea587297b3480db8b1d12de0a1d73b4169e91497af"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "343"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=smartlife.m.rtc.config.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=1194179a1da023a629ac2fb235b83bbe&lang=en&time=1700000000&requestId=d154d75a-dd60-4366-a96c-ef72f578fb7e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf111%22%7D&sid=sid-1&sign=662757a98e628947d5b4ed5f054c1b943117f4089146ab54ecd89ba1c810e938"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "340"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=tuya.m.device.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=1194179a1da023a629ac2fb235b83bbe&lang=en&time=1700000000&requestId=0184078a-0d90-4396-999c-1fa225a82bae&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf%C3%A4222%22%7D&sid=sid-1&sign=cb8194fd4634f234b808d31b4031f3428fba6dcc146c2c92e8ec1d7677544210"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "349"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=smartlife.m.rtc.config.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=1194179a1da023a629ac2fb235b83bbe&lang=en&time=1700000000&requestId=31b437ba-3dc0-43c6-89cc-4fd255d85bde&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf%C3%A4222%22%7D&sid=sid-1&sign=67d2ead5d3876ed282e07c6d5560bd2c25cd0ccbc40b08feccbbb271e2dbcd57"
+   }
+  ],
+  "files": {
+   "bridge-1.private.json": "{\"signing-key\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"sid\": \"sid-1\", \"ecode\": \"ecode-1\", \"partner\": \"p-1\", \"app-key\": \"fixtureappkey\", \"device-id\": \"1194179a1da023a629ac2fb235b83bbe1\", \"ch-key\": \"e4e1fc66\", \"package\": \"com.lute.momcozy\", \"app-version\": \"3.4.0\", \"camera-id\": \"bf111\", \"camera-name\": \"bm04_1\", \"port\": \"21000\", \"listen-host\": \"127.0.0.1\", \"audio-format\": \"copy\"}",
+   "bridge-2.private.json": "{\"signing-key\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"sid\": \"sid-1\", \"ecode\": \"ecode-1\", \"partner\": \"p-1\", \"app-key\": \"fixtureappkey\", \"device-id\": \"1194179a1da023a629ac2fb235b83bbe2\", \"ch-key\": \"e4e1fc66\", \"package\": \"com.lute.momcozy\", \"app-version\": \"3.4.0\", \"camera-id\": \"bf\\u00e4222\", \"camera-name\": \"bm04_2\", \"port\": \"21001\", \"listen-host\": \"127.0.0.1\", \"audio-format\": \"copy\"}",
+   "camera-config.private.json": "[{\"deviceId\": \"bf111\", \"info\": {\"success\": true, \"result\": {\"devId\": \"bf111\", \"name\": \"Kamera\"}}, \"rtc\": {\"success\": true, \"result\": {\"p2pConfig\": {\"ices\": []}, \"lat\": 52.125, \"big\": 1e+16, \"small\": 1.5e-05}}}, {\"deviceId\": \"bf\\u00e4222\", \"info\": {\"success\": true, \"result\": {\"devId\": \"bf\\u00e4222\", \"name\": \"Kamera\"}}, \"rtc\": {\"success\": true, \"result\": {\"p2pConfig\": {\"ices\": []}, \"lat\": 52.125, \"big\": 1e+16, \"small\": 1.5e-05}}}]",
+   "cameras.private.json": "[\"bridge-1.private.json\", \"bridge-2.private.json\"]",
+   "devices.private.json": "{\"code\": 200, \"result\": {\"deviceList\": [{\"metadata\": {\"extDeviceId\": \"bf111\"}}, {\"metadata\": {\"extDeviceId\": \"bf\\u00e4222\"}}]}}",
+   "direct-session.private.json": "{\"base\": \"https://app-api.mcozycloud.com\", \"login\": {\"token\": \"momcozy-token\", \"userId\": 7, \"name\": \"\\u00dcn\\u00efcode\"}, \"tuya\": {\"code\": 200, \"result\": {\"region\": \"EU\", \"uid\": \"eu123\", \"token\": \"tuya-pass-token\"}}}",
+   "login-response.private.json": "{\"code\": 200, \"result\": {\"token\": \"momcozy-token\", \"userId\": 7, \"name\": \"\\u00dcn\\u00efcode\"}}",
+   "signing.private.json": "{\"appKey\": \"fixtureappkey\", \"signingKey\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"deviceId\": \"1194179a1da023a629ac2fb235b83bbe\", \"appVersion\": \"3.4.0\", \"appVersionCode\": \"30402\"}",
+   "tuya-login-token.private.json": "{\"success\": true, \"result\": {\"exponent\": \"65537\", \"publicKey\": \"158593859821784100700793498149714927187008202296796408589356513644655661059364716621230415715080321356383459724430929491919861218410197453763378835621155242826910672068999894214129583985745233007069204877640882936411537901822615600112274697640436283028744313422670941205918822801231184643382246925376421156567\", \"token\": \"tok-1\"}, \"t\": 1700000000000}",
+   "tuya-session.private.json": "{\"success\": true, \"result\": {\"sid\": \"sid-1\", \"ecode\": \"ecode-1\", \"partnerIdentity\": \"p-1\", \"extra\": 1.5}}"
+  }
+ },
+ "cacheAfterPromote": {
+  "1194179a1da043a6a9ac2fb235b83bbe/metadata.private.json": "{\"appVersion\": \"3.4.0\", \"appVersionCode\": \"30402\", \"files\": {\"arm64.apk\": \"a8d9a5a4de126485b010f266fea168a510c6ece136535903f0c3f3d7cf5a26eb\", \"signing.private.json\": \"2653dc28237007d2bd28e6edb71c69e7e7aa440ccef9501420f85c0911fe857a\", \"base.apk\": \"63462a51e897c70c01e598be9a29f43d4a916b695b351ec6163436f5276aee68\"}}",
+  "1194179a1da043a6a9ac2fb235b83bbe/signing.private.json": "{\"appKey\": \"fixtureappkey\", \"signingKey\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"deviceId\": \"old\", \"appVersion\": \"3.4.0\", \"appVersionCode\": \"30402\"}",
+  "candidate.private.json": "{\"entry\": \"1194179a1da043a6a9ac2fb235b83bbe\"}",
+  "known-good.private.json": "{\"entry\": \"1194179a1da043a6a9ac2fb235b83bbe\", \"appVersion\": \"3.4.0\", \"validation\": \"tuya-session-and-camera-metadata\"}"
+ },
+ "fallback": {
+  "counterStart": 0,
+  "response": {
+   "ok": true,
+   "cameraCount": 2,
+   "dataDir": "/private/var/folders/w5/sq41dpkj1xj0t2py3z7rhzg80000gn/T/tmps2pb19n2/fallback",
+   "cameras": [
+    {
+     "name": "bm04_1",
+     "host": "127.0.0.1",
+     "port": 18554,
+     "path": "bm04_1",
+     "configFile": "bridge-1.private.json"
+    },
+    {
+     "name": "bm04_2",
+     "host": "127.0.0.1",
+     "port": 18555,
+     "path": "bm04_2",
+     "configFile": "bridge-2.private.json"
+    }
+   ],
+   "appVersion": "3.4.0",
+   "fallbackUsed": true
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://app-api.mcozycloud.com/api/app/user/login/v3",
+    "headers": [
+     [
+      "Content-length",
+      "155"
+     ],
+     [
+      "Host",
+      "app-api.mcozycloud.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ],
+     [
+      "Content-type",
+      "application/json"
+     ],
+     [
+      "Client",
+      "Android"
+     ],
+     [
+      "Version",
+      "9.9.9"
+     ],
+     [
+      "X-cozy-appid",
+      "momcozy-0719"
+     ],
+     [
+      "Countrycode",
+      "DE"
+     ],
+     [
+      "Language",
+      "de"
+     ],
+     [
+      "Zoneid",
+      "Europe/Berlin"
+     ]
+    ],
+    "body": "{\"type\": 1, \"email\": \"user@example.org\", \"phone\": \"\", \"password\": \"f3Wh9tn1S1Yl0nMj68ETPfHmhIU3RsFKoCsMSivkAac=\", \"platForm\": \"BREAST_PUMP\", \"remember\": 0}"
+   },
+   {
+    "method": "GET",
+    "url": "https://app-api.mcozycloud.com/api/app/third/tuya/user",
+    "headers": [
+     [
+      "Host",
+      "app-api.mcozycloud.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ],
+     [
+      "Content-type",
+      "application/json"
+     ],
+     [
+      "Client",
+      "Android"
+     ],
+     [
+      "Version",
+      "9.9.9"
+     ],
+     [
+      "X-cozy-appid",
+      "momcozy-0719"
+     ],
+     [
+      "Countrycode",
+      "DE"
+     ],
+     [
+      "Language",
+      "de"
+     ],
+     [
+      "Zoneid",
+      "Europe/Berlin"
+     ],
+     [
+      "Authorization",
+      "Bearer momcozy-token"
+     ]
+    ],
+    "body": null
+   },
+   {
+    "method": "GET",
+    "url": "https://app-api.mcozycloud.com/api/app/device/queryDevices?pageNum=1&pageSize=50",
+    "headers": [
+     [
+      "Host",
+      "app-api.mcozycloud.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ],
+     [
+      "Authorization",
+      "Bearer momcozy-token"
+     ],
+     [
+      "Client",
+      "Android"
+     ],
+     [
+      "Version",
+      "9.9.9"
+     ],
+     [
+      "X-cozy-appid",
+      "momcozy-0719"
+     ],
+     [
+      "Countrycode",
+      "DE"
+     ]
+    ],
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "386"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=thing.m.user.username.token.get&v=2.0&clientId=badkey&os=Android&appVersion=9.9.9&deviceId=41c447ca4dd053d659dc5fe265e86bee&lang=en&time=1700000000&requestId=71f477fa-7d00-4306-890c-8f1295189b1e&et=0.0.1&chKey=e4393ad1&postData=%7B%22countryCode%22%3A%22EU%22%2C%22username%22%3A%22eu123%22%2C%22isUid%22%3Atrue%7D&sign=e81470240645887c2da19eb26c605ed836b95688c1ee4d35da5cc85743230585"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "393"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=thing.m.user.username.token.get&v=2.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=a124a72aad30b336b93cbf42c548cb4e&lang=en&time=1700000000&requestId=d154d75a-dd60-4366-a96c-ef72f578fb7e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22countryCode%22%3A%22EU%22%2C%22username%22%3A%22eu123%22%2C%22isUid%22%3Atrue%7D&sign=0799924fa517edd771741894b1e1fdb7df403f46f6675ac505416c1003f49a24"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "782"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=thing.m.user.uid.password.login.reg&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=a124a72aad30b336b93cbf42c548cb4e&lang=en&time=1700000000&requestId=0184078a-0d90-4396-999c-1fa225a82bae&et=0.0.1&chKey=e4e1fc66&postData=%7B%22countryCode%22%3A%22EU%22%2C%22uid%22%3A%22eu123%22%2C%22passwd%22%3A%22a5675f1891583d409c830004f21929749eb811af64f9d1a5d7919901472cfd3a7cc443a8f9f7fa8643159562a3424d6a0f1f7bae6c7b2b7e43ff1199985c3373634a4bbaf300861b3eb4b09182d8e757f0b58af78e69e4075ec8764e4cf89337918695170c141f4e45fac9a9c5d8b4296a543d70e737f60b4386b0581e157eae%22%2C%22token%22%3A%22tok-1%22%2C%22ifencrypt%22%3A1%2C%22createGroup%22%3Afalse%2C%22options%22%3A%22%7B%5C%22group%5C%22%3A+1%7D%22%7D&sign=994f7826f0e8035c6c0debde9fc6c51fe88f391e3d2d97b1121a23187601a4f1"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "334"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=tuya.m.device.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=a124a72aad30b336b93cbf42c548cb4e&lang=en&time=1700000000&requestId=31b437ba-3dc0-43c6-89cc-4fd255d85bde&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf111%22%7D&sid=sid-1&sign=e7c04448287c11a2770b874eedce702c0ad900463fb29ecb9477211d821b553e"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "343"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=smartlife.m.rtc.config.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=a124a72aad30b336b93cbf42c548cb4e&lang=en&time=1700000000&requestId=61e467ea-6df0-43f6-b9fc-7f0285088b0e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf111%22%7D&sid=sid-1&sign=4c1a84786c662df45cf5dc2eb5ecc6b21d4194fb9f1b5fb22f4ac1c524fdc352"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "340"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=tuya.m.device.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=a124a72aad30b336b93cbf42c548cb4e&lang=en&time=1700000000&requestId=9114971a-9d20-4326-a92c-af32b538bb3e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf%C3%A4222%22%7D&sid=sid-1&sign=dc7eccf6736ccbeab9c6dfee937f737c71a2b48ae44e45f9a432ac812b91ba93"
+   },
+   {
+    "method": "POST",
+    "url": "https://a1.tuyaeu.com/api.json",
+    "headers": [
+     [
+      "Content-type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Content-length",
+      "349"
+     ],
+     [
+      "Host",
+      "a1.tuyaeu.com"
+     ],
+     [
+      "User-agent",
+      "Python-urllib/3.14"
+     ]
+    ],
+    "body": "a=smartlife.m.rtc.config.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=a124a72aad30b336b93cbf42c548cb4e&lang=en&time=1700000000&requestId=c144c74a-cd50-4356-995c-df62e568eb6e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf%C3%A4222%22%7D&sid=sid-1&sign=4084350ed5051d9c92b09f1ac2106889d3dea6f5e81617ffc67b323e5144b5c9"
+   }
+  ],
+  "files": {
+   "bridge-1.private.json": "{\"signing-key\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"sid\": \"sid-1\", \"ecode\": \"ecode-1\", \"partner\": \"p-1\", \"app-key\": \"fixtureappkey\", \"device-id\": \"a124a72aad30b336b93cbf42c548cb4e1\", \"ch-key\": \"e4e1fc66\", \"package\": \"com.lute.momcozy\", \"app-version\": \"3.4.0\", \"camera-id\": \"bf111\", \"camera-name\": \"bm04_1\", \"port\": \"18554\", \"listen-host\": \"127.0.0.1\", \"audio-format\": \"copy\"}",
+   "bridge-2.private.json": "{\"signing-key\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"sid\": \"sid-1\", \"ecode\": \"ecode-1\", \"partner\": \"p-1\", \"app-key\": \"fixtureappkey\", \"device-id\": \"a124a72aad30b336b93cbf42c548cb4e2\", \"ch-key\": \"e4e1fc66\", \"package\": \"com.lute.momcozy\", \"app-version\": \"3.4.0\", \"camera-id\": \"bf\\u00e4222\", \"camera-name\": \"bm04_2\", \"port\": \"18555\", \"listen-host\": \"127.0.0.1\", \"audio-format\": \"copy\"}",
+   "camera-config.private.json": "[{\"deviceId\": \"bf111\", \"info\": {\"success\": true, \"result\": {\"devId\": \"bf111\", \"name\": \"Kamera\"}}, \"rtc\": {\"success\": true, \"result\": {\"p2pConfig\": {\"ices\": []}, \"lat\": 52.125, \"big\": 1e+16, \"small\": 1.5e-05}}}, {\"deviceId\": \"bf\\u00e4222\", \"info\": {\"success\": true, \"result\": {\"devId\": \"bf\\u00e4222\", \"name\": \"Kamera\"}}, \"rtc\": {\"success\": true, \"result\": {\"p2pConfig\": {\"ices\": []}, \"lat\": 52.125, \"big\": 1e+16, \"small\": 1.5e-05}}}]",
+   "cameras.private.json": "[\"bridge-1.private.json\", \"bridge-2.private.json\"]",
+   "devices.private.json": "{\"code\": 200, \"result\": {\"deviceList\": [{\"metadata\": {\"extDeviceId\": \"bf111\"}}, {\"metadata\": {\"extDeviceId\": \"bf\\u00e4222\"}}]}}",
+   "direct-session.private.json": "{\"base\": \"https://app-api.mcozycloud.com\", \"login\": {\"token\": \"momcozy-token\", \"userId\": 7, \"name\": \"\\u00dcn\\u00efcode\"}, \"tuya\": {\"code\": 200, \"result\": {\"region\": \"EU\", \"uid\": \"eu123\", \"token\": \"tuya-pass-token\"}}}",
+   "login-response.private.json": "{\"code\": 200, \"result\": {\"token\": \"momcozy-token\", \"userId\": 7, \"name\": \"\\u00dcn\\u00efcode\"}}",
+   "signing.private.json": "{\"appKey\": \"fixtureappkey\", \"signingKey\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"deviceId\": \"a124a72aad30b336b93cbf42c548cb4e\", \"appVersion\": \"3.4.0\", \"appVersionCode\": \"30402\"}",
+   "tuya-login-token.private.json": "{\"success\": true, \"result\": {\"exponent\": \"65537\", \"publicKey\": \"158593859821784100700793498149714927187008202296796408589356513644655661059364716621230415715080321356383459724430929491919861218410197453763378835621155242826910672068999894214129583985745233007069204877640882936411537901822615600112274697640436283028744313422670941205918822801231184643382246925376421156567\", \"token\": \"tok-1\"}, \"t\": 1700000000000}",
+   "tuya-session.private.json": "{\"success\": true, \"result\": {\"sid\": \"sid-1\", \"ecode\": \"ecode-1\", \"partnerIdentity\": \"p-1\", \"extra\": 1.5}}"
+  },
+  "cache": {
+   "1194179a1da043a6a9ac2fb235b83bbe/metadata.private.json": "{\"appVersion\": \"3.4.0\", \"appVersionCode\": \"30402\", \"files\": {\"arm64.apk\": \"a8d9a5a4de126485b010f266fea168a510c6ece136535903f0c3f3d7cf5a26eb\", \"signing.private.json\": \"2653dc28237007d2bd28e6edb71c69e7e7aa440ccef9501420f85c0911fe857a\", \"base.apk\": \"63462a51e897c70c01e598be9a29f43d4a916b695b351ec6163436f5276aee68\"}}",
+   "1194179a1da043a6a9ac2fb235b83bbe/signing.private.json": "{\"appKey\": \"fixtureappkey\", \"signingKey\": \"com.lute.momcozy_AA:BB_embedded_secret\", \"deviceId\": \"old\", \"appVersion\": \"3.4.0\", \"appVersionCode\": \"30402\"}",
+   "candidate.private.json": "{\"entry\": \"1194179a1da043a6a9ac2fb235b83bbe\"}",
+   "known-good.private.json": "{\"entry\": \"1194179a1da043a6a9ac2fb235b83bbe\", \"appVersion\": \"3.4.0\", \"validation\": \"tuya-session-and-camera-metadata\"}",
+   "previous-good.private.json": "{\"entry\": \"1194179a1da043a6a9ac2fb235b83bbe\", \"appVersion\": \"3.4.0\", \"validation\": \"tuya-session-and-camera-metadata\"}"
+  }
+ },
+ "importConfig": {
+  "response": {
+   "ok": true,
+   "cameraCount": 2,
+   "dataDir": "/private/var/folders/w5/sq41dpkj1xj0t2py3z7rhzg80000gn/T/tmps2pb19n2/import",
+   "cameras": [
+    {
+     "name": "bm04_1",
+     "host": "127.0.0.1",
+     "port": 30000,
+     "path": "bm04_1",
+     "configFile": "bridge-1.private.json"
+    },
+    {
+     "name": "bm04_2",
+     "host": "127.0.0.1",
+     "port": 30001,
+     "path": "bm04_2",
+     "configFile": "bridge-2.private.json"
+    }
+   ]
+  },
+  "files": {
+   "bridge-1.private.json": "{\"signing-key\": \"k\", \"sid\": \"s\", \"ecode\": \"e\", \"partner\": \"p\", \"app-key\": \"a\", \"device-id\": \"dev1-import-1194179a\", \"ch-key\": \"c\", \"camera-id\": \"cam\\u00e91\", \"camera-name\": \"bm04_1\", \"port\": \"30000\", \"listen-host\": \"127.0.0.1\", \"talkback\": true, \"audio-format\": \"copy\"}",
+   "bridge-2.private.json": "{\"signing-key\": \"k\", \"sid\": \"s\", \"ecode\": \"e\", \"partner\": \"p\", \"app-key\": \"a\", \"device-id\": \"dev2-import-1da023a6\", \"ch-key\": \"c\", \"camera-id\": \"cam\\u00e92\", \"camera-name\": \"bm04_2\", \"port\": \"30001\", \"listen-host\": \"127.0.0.1\", \"talkback\": true, \"audio-format\": \"copy\"}",
+   "cameras.private.json": "[\"bridge-1.private.json\", \"bridge-2.private.json\"]"
+  }
+ },
+ "errors": {
+  "unknown": {
+   "ok": false,
+   "error": "invalid_request",
+   "message": "Unknown setup command."
+  },
+  "noDataDir": {
+   "ok": false,
+   "error": "setup_failed",
+   "message": "Setup could not complete. Check the supplied files and USB connection."
+  },
+  "haMode": {
+   "ok": false,
+   "error": "invalid_host",
+   "message": "Enter this computer's private LAN IP for Home Assistant."
+  },
+  "badAudio": {
+   "ok": false,
+   "error": "invalid_options",
+   "message": "Choose a valid mode, audio format and port range."
+  },
+  "portHigh": {
+   "ok": false,
+   "error": "invalid_options",
+   "message": "Choose a valid mode, audio format and port range."
+  },
+  "portLow": {
+   "ok": false,
+   "error": "invalid_options",
+   "message": "Choose a valid mode, audio format and port range."
+  },
+  "signingMissing": {
+   "ok": false,
+   "error": "signing_missing",
+   "message": "Prepare the app or import your private signing configuration first."
+  },
+  "country": {
+   "ok": false,
+   "error": "country_unsupported",
+   "message": "Only DE/EU accounts have been verified."
+  },
+  "credentials": {
+   "ok": false,
+   "error": "credentials_missing",
+   "message": "Enter your Momcozy email and password."
+  },
+  "cacheMissing": {
+   "ok": false,
+   "error": "cache_missing",
+   "message": "No successfully configured app version is saved in this folder."
+  },
+  "invalidSigning": {
+   "ok": false,
+   "error": "setup_failed",
+   "message": "Setup could not complete. Check the supplied files and USB connection."
+  }
+ },
+ "passwordHash": {
+  "": "jn4+x6z4q41UeiTkYFBoRQQoY1z0t47B8HyXhjIejnQ=",
+  "secret": "lw24SI4Ag/NJwUlWyfKL1XRNxfbzLL+dM5oJMDQ0E04=",
+  "pässword": "Ct0sOTj8JchY5xelSvCht7ezscs/bR2RnlKDSXcyAJs=",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "A7lR5BqbM3J0Yg4Uw9bMIUur8gOUp7h8nTPfi2xqVec=",
+  "😀 emoji": "5Nh4Jltbr/y2hZ44XPlJrbkWK7rv/uHcDHPKvyeEJW4="
+ },
+ "tuyaCalls": [
+  {
+   "method": "POST",
+   "url": "https://a1.tuyaeu.com/api.json",
+   "headers": [
+    [
+     "Content-type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Content-length",
+     "257"
+    ],
+    [
+     "Host",
+     "a1.tuyaeu.com"
+    ],
+    [
+     "User-agent",
+     "Python-urllib/3.14"
+    ]
+   ],
+   "body": "a=smartlife.p.time.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=old&lang=en&time=1700000000&requestId=1194179a-1da0-43a6-a9ac-2fb235b83bbe&et=0.0.1&chKey=e4e1fc66&sign=3ccf010338c3ced62fdce8ed25451af8b02d920f579470cb71c2569f1d6ae994"
+  },
+  {
+   "method": "POST",
+   "url": "https://a1.tuyaeu.com/api.json",
+   "headers": [
+    [
+     "Content-type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Content-length",
+     "356"
+    ],
+    [
+     "Host",
+     "a1.tuyaeu.com"
+    ],
+    [
+     "User-agent",
+     "Python-urllib/3.14"
+    ]
+   ],
+   "body": "a=tuya.m.device.get&v=1.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=old&lang=en&time=1700000000&requestId=41c447ca-4dd0-43d6-99dc-5fe265e86bee&et=0.0.1&chKey=e4e1fc66&postData=%7B%22devId%22%3A%22bf%C3%A4+1%262%3D3%2B4%22%2C%22n%22%3A%5B1%2Ctrue%2Cnull%5D%7D&sid=sid+x&sign=49e224aa5df5162294bfec5467dc8b98051fe2e7cc178cb19491c1f878b07b9b"
+  },
+  {
+   "method": "POST",
+   "url": "https://a1.tuyaeu.com/api.json",
+   "headers": [
+    [
+     "Content-type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Content-length",
+     "333"
+    ],
+    [
+     "Host",
+     "a1.tuyaeu.com"
+    ],
+    [
+     "User-agent",
+     "Python-urllib/3.14"
+    ]
+   ],
+   "body": "a=thing.m.user.username.token.get&v=2.0&clientId=fixtureappkey&os=Android&appVersion=3.4.0&deviceId=old&lang=en&time=1700000000&requestId=71f477fa-7d00-4306-890c-8f1295189b1e&et=0.0.1&chKey=e4e1fc66&postData=%7B%22countryCode%22%3A%22EU%22%2C%22isUid%22%3Atrue%7D&sign=71c09599ab540873d9de769430a7c2fd220d7bd03bc14ba8c55fd2672f223f01"
+  }
+ ]
+}
