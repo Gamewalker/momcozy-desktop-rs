@@ -30,7 +30,7 @@ jobs:
           - { runner: windows-2022, target: windows-amd64, archive: zip }
           - { runner: ubuntu-22.04, target: linux-amd64, archive: tar.gz }
           - { runner: ubuntu-22.04-arm, target: linux-arm64, archive: tar.gz }
-          - { runner: getmac, target: darwin-arm64, archive: tar.gz }
+          - { runner: getmac, target: darwin-arm64, archive: dmg }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -62,26 +62,30 @@ jobs:
           cp docs/BINARIES.md "dist/$stem/README.md"
           cargo about generate --locked -o "dist/$stem/licenses/THIRD-PARTY-LICENSES.html" about.hbs
           cd dist
-          if [[ "${{ matrix.archive }}" == zip ]]; then 7z a -tzip "$stem.zip" "$stem" >/dev/null; else tar -czf "$stem.tar.gz" "$stem"; fi
-          if [[ "${{ matrix.target }}" == darwin-* ]]; then
-            # Drag-to-Applications disk image with "Momcozy Desktop.app".
+          if [[ "${{ matrix.archive }}" == dmg ]]; then
+            # macOS ships only the drag-to-Applications disk image with "Momcozy Desktop.app".
             ../packaging/macos/make-dmg.sh "../target/release/$exe" "$version" "$stem.dmg" "$stem/LICENSE" "$stem/NOTICE.md" "$stem/licenses/THIRD-PARTY-LICENSES.html"
+            rm -rf "$stem"
             # Fixed mount point: parsing hdiutil's output breaks on some runners.
             mount=$(mktemp -d)
             hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$stem.dmg" >/dev/null
             codesign --verify --deep --strict "$mount/Momcozy Desktop.app"
-            "$mount/Momcozy Desktop.app/Contents/MacOS/momcozy-desktop" --version
             test -L "$mount/Applications"
             test -f "$mount/Momcozy Desktop.app/Contents/Resources/THIRD-PARTY-LICENSES.html"
-            hdiutil detach -quiet "$mount"
+            test -f "$mount/Momcozy Desktop.app/Contents/Resources/AppIcon.icns"
+            bin="$mount/Momcozy Desktop.app/Contents/MacOS/momcozy-desktop"
+          else
+            if [[ "${{ matrix.archive }}" == zip ]]; then 7z a -tzip "$stem.zip" "$stem" >/dev/null; else tar -czf "$stem.tar.gz" "$stem"; fi
+            rm -rf "$stem"
+            # Exercise the extracted package, not the build directory.
+            mkdir smoke
+            if [[ "${{ matrix.archive }}" == zip ]]; then 7z x -osmoke "$stem.zip" >/dev/null; else tar -xzf "$stem.tar.gz" -C smoke; fi
+            bin="smoke/$stem/$exe"
           fi
-          rm -rf "$stem"
-          # Exercise the extracted package, not the build directory.
-          mkdir smoke
-          if [[ "${{ matrix.archive }}" == zip ]]; then 7z x -osmoke "$stem.zip" >/dev/null; else tar -xzf "$stem.tar.gz" -C smoke; fi
-          "smoke/$stem/$exe" --version
-          "smoke/$stem/$exe" setup-helper --self-test | tee self-test.json
+          "$bin" --version
+          "$bin" setup-helper --self-test | tee self-test.json
           jq -e '.nativeRuntime == true and .googlePlayRuntime == true' self-test.json
+          [[ -z "${mount:-}" ]] || hdiutil detach -quiet "$mount"
           rm -rf smoke self-test.json
       - uses: actions/upload-artifact@v4
         with:
@@ -109,6 +113,6 @@ jobs:
           gh run download "$GITHUB_RUN_ID" -p 'momcozy-desktop-*' -D downloads
           mkdir dist
           find downloads -type f -name "momcozy-desktop-$TAG-*" -exec mv {} dist/ \;
-          [[ $(find dist -type f | wc -l) -eq 5 ]] || { echo "::error::Expected 4 archives and 1 macOS disk image"; find dist; exit 1; }
+          [[ $(find dist -type f | wc -l) -eq 4 ]] || { echo "::error::Expected 3 archives and 1 macOS disk image"; find dist; exit 1; }
           (cd dist && sha256sum momcozy-desktop-* > SHA256SUMS)
           gh release create "$TAG" dist/* --verify-tag --title "$TAG" --generate-notes
