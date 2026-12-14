@@ -822,10 +822,18 @@ pub async fn run(
         .with_state(server.clone());
     let url = format!("{origin}/{token}/");
     println!("Open camera setup: {url}");
-    desktop::log("Momcozy Desktop started. Keep this window open; closing it stops the cameras.");
     let windowed = tokio::task::spawn_blocking(move || show(url))
         .await
         .unwrap_or(false);
+    desktop::log(match windowed {
+        true if cfg!(target_os = "macos") => {
+            "Momcozy Desktop started. Closing the window keeps the cameras running; quit from the Dock or with Cmd+Q."
+        }
+        true if cfg!(windows) => {
+            "Momcozy Desktop started. Closing the window keeps the cameras running in the tray; quit from the tray icon."
+        }
+        _ => "Momcozy Desktop started. Keep this window open; closing it stops the cameras.",
+    });
     // Ctrl+C in a terminal and the window's Quit button end the app alike.
     let interrupt = desktop::interrupt_context();
     // Stop camera starts as soon as shutdown begins, not after requests drain.

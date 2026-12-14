@@ -14,6 +14,13 @@ cp "$binary" "$app/Contents/MacOS/momcozy-desktop"
 chmod 755 "$app/Contents/MacOS/momcozy-desktop"
 mkdir -p "$app/Contents/Resources"
 for file in "$@"; do cp "$file" "$app/Contents/Resources/"; done
+icon="$(dirname "$0")/../icon/icon.png"
+mkdir "$work/AppIcon.iconset"
+for size in 16 32 128 256 512; do
+  sips -z $size $size "$icon" --out "$work/AppIcon.iconset/icon_${size}x${size}.png" >/dev/null
+  sips -z $((size * 2)) $((size * 2)) "$icon" --out "$work/AppIcon.iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$work/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -22,6 +29,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>Momcozy Desktop</string>
   <key>CFBundleDisplayName</key><string>Momcozy Desktop</string>
   <key>CFBundleIdentifier</key><string>io.github.gamewalker.momcozy-desktop</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleExecutable</key><string>momcozy-desktop</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>

@@ -7,7 +7,7 @@
 | Windows Intel/AMD 64-bit | `windows-amd64.zip` |
 | Linux Intel/AMD 64-bit | `linux-amd64.tar.gz` |
 | Linux ARM64 | `linux-arm64.tar.gz` |
-| macOS Apple Silicon | `darwin-arm64.dmg` (app) or `darwin-arm64.tar.gz` |
+| macOS Apple Silicon | `darwin-arm64.dmg` |
 
 ## First start
 
@@ -17,7 +17,7 @@ Install [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave
 
 - **Windows:** double-click `momcozy-desktop.exe`.
 - **macOS app:** open the `.dmg`, drag **Momcozy Desktop** to **Applications** and start it from there.
-- **Linux/macOS archive:** open a terminal in the extracted folder and run `./momcozy-desktop`.
+- **Linux:** open a terminal in the extracted folder and run `./momcozy-desktop`.
 
 In the [setup assistant](SETUP.md), select **Über Google Play anmelden und laden**, sign in to Google, then enter your Momcozy login. Choose desktop playback and click **Kameras einrichten → Kameras jetzt starten**.
 
@@ -25,7 +25,7 @@ The macOS app is not notarized by Apple. On the first start macOS blocks it: ope
 
 ## Daily use
 
-Start the executable again: the app opens in its own window. Click **Kamera 1 öffnen**, **Kamera 2 öffnen** or **Beide Kameras öffnen** to watch in VLC; the log below the buttons shows progress and errors. Under **Steuerung**, hold an arrow to pan or tilt the selected camera; it stops when you release. **1×**, **2×** and **4×** zoom digitally in the camera's VLC window (the BM04 has no optical zoom). From a terminal, `momcozy-desktop ptz <bridge-N.private.json> up|down|left|right|stop [--ms 500]` moves a camera without the window. **Assistent neu starten** reopens setup. Use **Kamera-Originalton · für VLC** for sound. Keep the window open during playback; **Beenden**, **Cmd+Q** on macOS or closing the window stops the camera connections.
+Start the executable again: the app opens in its own window. Click **Kamera 1 öffnen**, **Kamera 2 öffnen** or **Beide Kameras öffnen** to watch in VLC; the log below the buttons shows progress and errors. Under **Steuerung**, hold an arrow to pan or tilt the selected camera; it stops when you release. **1×**, **2×** and **4×** zoom digitally in the camera's VLC window (the BM04 has no optical zoom). From a terminal, `momcozy-desktop ptz <bridge-N.private.json> up|down|left|right|stop [--ms 500]` moves a camera without the window. **Assistent neu starten** reopens setup. Use **Kamera-Originalton · für VLC** for sound. **Beenden** or **Cmd+Q** on macOS stops the camera connections. On macOS and Windows, closing the window keeps the cameras running and frees the window's resources: reopen it from the Dock (macOS) or the tray icon (Windows), quit via the Dock menu or the tray icon's **Beenden**. On Linux, closing the window stops the cameras.
 
 Default configuration folder: `%USERPROFILE%\.momcozy-desktop` on Windows; `~/.momcozy-desktop` on Linux/macOS.
 
