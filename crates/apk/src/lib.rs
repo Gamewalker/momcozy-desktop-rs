@@ -84,3 +84,9 @@ impl std::error::Error for PrepareError {}
 pub fn prepare(_data: &Path, _base: &Path, _arm: &Path) -> Result<(), PrepareError> {
     todo!("apk agent")
 }
+
+/// The helper's `selfTest`: run `mov x0,#42; nop` in the ARM64 emulator,
+/// stopping through a code hook, and check that x0 is 42.
+pub fn emulator_self_test() -> bool {
+    todo!("apk agent")
+}
