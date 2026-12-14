@@ -795,6 +795,12 @@ pub async fn run(helper: Helper, data_dir: PathBuf, no_browser: bool) -> Result<
     }
     // Ctrl+C in a terminal and the window's Quit button end the app alike.
     let interrupt = desktop::interrupt_context();
+    // Stop camera starts as soon as shutdown begins, not after requests drain.
+    let (stop_cameras, stopping) = (server.stop.clone(), shutdown.clone());
+    tokio::spawn(async move {
+        stopping.cancelled().await;
+        stop_cameras.cancel();
+    });
     let on_interrupt = shutdown.clone();
     std::thread::spawn(move || {
         while !interrupt.sleep(Duration::from_secs(3600)) {}
@@ -821,7 +827,6 @@ pub async fn run(helper: Helper, data_dir: PathBuf, no_browser: bool) -> Result<
             let _ = tokio::time::timeout(Duration::from_secs(2), &mut serving).await;
         }
     }
-    server.stop.cancel();
     let viewer = server.viewer.clone();
     tokio::task::spawn_blocking(move || viewer.stop_all())
         .await
