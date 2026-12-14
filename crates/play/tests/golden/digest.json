@@ -1,0 +1,82 @@
+[
+ {
+  "outcome": "ok",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE"
+ },
+ {
+  "outcome": "ok",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE="
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE=="
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE===="
+ },
+ {
+  "outcome": "ok",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp+6wy9chTD7GQPMTbAiWHF5IaSIE"
+ },
+ {
+  "outcome": "Downloaded APK failed its Google Play checksum.",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIZ"
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSI"
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIEA"
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": "\u00e9XEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE="
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": " LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE"
+ },
+ {
+  "outcome": "ok",
+  "sha1": "EfatjsUqKYSrqv18O1FlA3hcIHI",
+  "sha256": ""
+ },
+ {
+  "outcome": "ok",
+  "sha1": "EfatjsUqKYSrqv18O1FlA3hcIHI=",
+  "sha256": ""
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": ""
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "LXEWQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE",
+  "sha256": ""
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": "EfatjsUqKYSrqv18O1FlA3hcIHI"
+ },
+ {
+  "outcome": "Google Play did not provide valid size/checksum metadata.",
+  "sha1": "",
+  "sha256": "a=bcQrcmsEQBYnyp-6wy9chTD7GQPMTbAiWHF5IaSIE"
+ }
+]

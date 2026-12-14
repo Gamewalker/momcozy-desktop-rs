@@ -1,0 +1,45 @@
+EXTRACT "rtsp://localhost:8554/Erik" "/Erik" "hd"
+EXTRACT "rtsp://localhost:8554/Erik/sd" "/Erik" "sd"
+EXTRACT "rtsp://localhost:8554/Erik/hd" "/Erik" "hd"
+EXTRACT "rtsp://localhost:8554/Baby%20Room/sd" "/Baby Room" "sd"
+EXTRACT "rtsp://localhost:8554/" "" ""
+EXTRACT "rtsp://localhost:8554" "" ""
+EXTRACT "*" "*" "hd"
+EXTRACT "rtsp://h/a%zz" "" ""
+EXTRACT "rtsp://h/Erik/video" "/Erik/video" "hd"
+EXTRACT "rtsp://h/Erik?x=1#f" "/Erik" "hd"
+EXTRACT "rtsp://h/sd" "" "sd"
+EXTRACT "/plain/sd" "/plain" "sd"
+EXTRACT "rtsp://u:p@h:1/K%C3%A4/hd" "/Kä" "hd"
+EXTRACT "rtsp://h/a+b/c%2Fd" "/a+b/c/d" "hd"
+EXTRACT "rtsp://[::1]:8554/x" "/x" "hd"
+EXTRACT "rtsp://h:bad/x" "" ""
+EXTRACT "%" "" ""
+EXTRACT "rtsp://h/Erik/backchannel" "/Erik/backchannel" "hd"
+PARSE "rtsp://viewer:secret@localhost/bm04_1" "rtsp://localhost/bm04_1" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://localhost:8554/Erik/sd" "rtsp://localhost:8554/Erik/sd" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://u@h/x?y=1#z" "rtsp://h/x?y=1#z" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "*" "*" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://h/Baby%20Room" "rtsp://h/Baby%20Room" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://h/a b" ERR invalid request line
+PARSE "rtsp://h/K%C3%A4" "rtsp://h/K%C3%A4" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://h/Kä" "rtsp://h/K%C3%A4" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://h/a%zz" "rtsp://h/a%zz" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://u:p@[::1]:8554/x/" "rtsp://[::1]:8554/x/" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://h" "rtsp://h" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+PARSE "rtsp://h/a/../b" "rtsp://h/a/../b" 7 map["Cseq":"7" "X-Custom-Header":"v"]
+SDP false copy rtsp://localhost:8554/Erik "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 98\r\na=rtpmap:98 PCMU/16000/1\r\na=control:rtsp://localhost:8554/Erik/audio\r\na=recvonly\r\n"
+SDP false copy rtsp://localhost:8554/Erik/sd "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/sd/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 98\r\na=rtpmap:98 PCMU/16000/1\r\na=control:rtsp://localhost:8554/Erik/sd/audio\r\na=recvonly\r\n"
+SDP false aac rtsp://localhost:8554/Erik "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\na=fmtp:97 streamtype=5;profile-level-id=1;mode=AAC-hbr;config=1408;SizeLength=13;IndexLength=3;IndexDeltaLength=3\r\na=control:rtsp://localhost:8554/Erik/audio\r\na=recvonly\r\n"
+SDP false aac rtsp://localhost:8554/Erik/sd "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/sd/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\na=fmtp:97 streamtype=5;profile-level-id=1;mode=AAC-hbr;config=1408;SizeLength=13;IndexLength=3;IndexDeltaLength=3\r\na=control:rtsp://localhost:8554/Erik/sd/audio\r\na=recvonly\r\n"
+SDP true copy rtsp://localhost:8554/Erik "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 98\r\na=rtpmap:98 PCMU/16000/1\r\na=control:rtsp://localhost:8554/Erik/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://localhost:8554/Erik/backchannel\r\na=sendonly\r\n"
+SDP true copy rtsp://localhost:8554/Erik/sd "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/sd/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 98\r\na=rtpmap:98 PCMU/16000/1\r\na=control:rtsp://localhost:8554/Erik/sd/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://localhost:8554/Erik/sd/backchannel\r\na=sendonly\r\n"
+SDP true aac rtsp://localhost:8554/Erik "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\na=fmtp:97 streamtype=5;profile-level-id=1;mode=AAC-hbr;config=1408;SizeLength=13;IndexLength=3;IndexDeltaLength=3\r\na=control:rtsp://localhost:8554/Erik/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://localhost:8554/Erik/backchannel\r\na=sendonly\r\n"
+SDP true aac rtsp://localhost:8554/Erik/sd "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://localhost:8554/Erik/sd/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\na=fmtp:97 streamtype=5;profile-level-id=1;mode=AAC-hbr;config=1408;SizeLength=13;IndexLength=3;IndexDeltaLength=3\r\na=control:rtsp://localhost:8554/Erik/sd/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://localhost:8554/Erik/sd/backchannel\r\na=sendonly\r\n"
+SDPSKILL "" "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://h/c/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://h/c/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://h/c/backchannel\r\na=sendonly\r\n"
+SDPSKILL "not json" "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://h/c/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://h/c/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://h/c/backchannel\r\na=sendonly\r\n"
+SDPSKILL "{\"videos\":[]}" "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=42001e\r\na=control:rtsp://h/c/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://h/c/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\na=control:rtsp://h/c/backchannel\r\na=sendonly\r\n"
+SDPSKILL "{\"videos\":[{\"streamType\":2,\"codecType\":4,\"width\":1,\"height\":1}],\"audios\":[{\"codecType\":106,\"sampleRate\":16000}]}" "\r\ns=Tuya Camera Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=control:*\r\na=range:npt=0-\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H265/90000\r\na=fmtp:96 profile-id=1\r\na=control:rtsp://h/c/video\r\na=recvonly\r\nm=audio 0 RTP/AVP 98\r\na=rtpmap:98 PCMA/16000/1\r\na=control:rtsp://h/c/audio\r\na=recvonly\r\nm=audio 0 RTP/AVP 8\r\na=rtpmap:8 PCMA/8000\r\na=control:rtsp://h/c/backchannel\r\na=sendonly\r\n"
+AAC 80e1000701020304aabbccdd00100018010203
+FWD 240000158060006400001388112233441800026742000268ce240000158060006500001388112233441800026742000268ce240000158060006600001388112233441800026742000268ce2400000f8060006700001388112233447c85aa2400000f80e0006800001388112233447c45bb2400000e80e0006900001f4011223344419a
+AUD 2402000e80620009000007d000000005d5d5

@@ -1,0 +1,17 @@
+[
+ {
+  "input": "0a1d68747470733a2f2f706c61792e676f6f676c65617069732e636f6d2f781209fffe1a05696e6e65722207746162096e6f742a056e6c0a6f6b",
+  "strings": [
+   "https://play.googleapis.com/x",
+   "nl\nok"
+  ]
+ },
+ {
+  "input": "0a06801203616263",
+  "strings": []
+ },
+ {
+  "input": "12056162",
+  "strings": []
+ }
+]
