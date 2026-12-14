@@ -30,7 +30,7 @@ jobs:
           - { runner: windows-2022, target: windows-amd64, archive: zip }
           - { runner: ubuntu-22.04, target: linux-amd64, archive: tar.gz }
           - { runner: ubuntu-22.04-arm, target: linux-arm64, archive: tar.gz }
-          - { runner: macos-15, target: darwin-arm64, archive: tar.gz }
+          - { runner: getmac, target: darwin-arm64, archive: tar.gz }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -66,7 +66,9 @@ jobs:
           if [[ "${{ matrix.target }}" == darwin-* ]]; then
             # Drag-to-Applications disk image with "Momcozy Desktop.app".
             ../packaging/macos/make-dmg.sh "../target/release/$exe" "$version" "$stem.dmg" "$stem/LICENSE" "$stem/NOTICE.md" "$stem/licenses/THIRD-PARTY-LICENSES.html"
-            mount=$(hdiutil attach -nobrowse -readonly "$stem.dmg" | tail -1 | cut -f3-)
+            # Fixed mount point: parsing hdiutil's output breaks on some runners.
+            mount=$(mktemp -d)
+            hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$stem.dmg" >/dev/null
             codesign --verify --deep --strict "$mount/Momcozy Desktop.app"
             "$mount/Momcozy Desktop.app/Contents/MacOS/momcozy-desktop" --version
             test -L "$mount/Applications"
