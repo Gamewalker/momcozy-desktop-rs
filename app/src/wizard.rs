@@ -77,6 +77,8 @@ struct Operation {
 #[derive(Default)]
 struct WizardState {
     ready_dir: String,
+    /// The folder the camera buttons use once a new setup was launched.
+    active_dir: String,
 }
 
 /// The app stops when its window has not polled for this long.
@@ -202,7 +204,7 @@ impl Server {
     /// else the data directory.
     fn viewer_dir(&self) -> String {
         match self.state.lock() {
-            Ok(state) if !state.ready_dir.is_empty() => state.ready_dir.clone(),
+            Ok(state) if !state.active_dir.is_empty() => state.active_dir.clone(),
             _ => self.data_dir.clone(),
         }
     }
@@ -394,13 +396,14 @@ impl Server {
             return write_json(&json!({"ok": true}));
         }
         if command == "launch" {
-            let Ok(state) = self.state.lock() else {
+            let Ok(mut state) = self.state.lock() else {
                 return write_json(&fail("setup_failed", "Setup state unavailable."));
             };
             if state.ready_dir.is_empty() {
                 return write_json(&json!({"ok": false, "message": "Complete setup first."}));
             }
             let dir = state.ready_dir.clone();
+            state.active_dir.clone_from(&dir);
             drop(state);
             // A new configuration replaces the bridges of the previous one.
             self.open_cameras(dir, None, true);

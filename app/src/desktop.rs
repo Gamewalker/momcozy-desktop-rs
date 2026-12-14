@@ -433,51 +433,73 @@ impl Viewer {
     }
 
     /// Start the bridges of the cameras at `which` (0-based; `None`: all)
-    /// unless they run, and open each camera in VLC.
+    /// unless they run, and open each camera in VLC. A camera that fails is
+    /// logged and the others are still tried.
     pub fn open(&self, ctx: &Cancel, dir: &Path, which: Option<&[usize]>) -> Result<(), String> {
         let _serial = self.opening.lock().unwrap_or_else(PoisonError::into_inner);
+        if ctx.sleep(Duration::ZERO) {
+            return Ok(());
+        }
         let cameras = load_cameras(dir)?;
         let all: Vec<usize> = (0..cameras.len()).collect();
         let player = find_player().ok_or_else(|| "install VLC".to_string())?;
         let exe =
             std::env::current_exe().map_err(|_| "cannot locate viewer executable".to_string())?;
         for &index in which.unwrap_or(&all) {
-            let cam = cameras
-                .get(index)
-                .ok_or_else(|| format!("camera {} is not configured", index + 1))?;
-            check_player_config(cam)?;
-            if !self.running().contains(&cam.name) {
-                if port_ready(&cam.host, cam.port) {
-                    return Err(format!(
-                        "local port {} is in use; stop the other viewer first",
-                        cam.port
-                    ));
-                }
-                log(format!("{}: connecting to the camera …", cam.name));
-                let mut started = Children(vec![start_child(&exe, cam, dir)?]);
-                match wait_ready(
-                    ctx,
-                    &started.0[0],
-                    &cam.host,
-                    cam.port,
-                    Duration::from_secs(45),
-                ) {
-                    Ok(()) => {}
-                    Err(ReadyError::Cancelled) => return Ok(()),
-                    Err(ReadyError::Failed(e)) => return Err(format!("{}: {e}", cam.name)),
-                }
-                if let Some(child) = started.0.pop() {
-                    self.bridges
-                        .lock()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .push((cam.name.clone(), child));
-                }
+            let Some(cam) = cameras.get(index) else {
+                log(format!("Error: camera {} is not configured", index + 1));
+                continue;
+            };
+            match self.open_one(ctx, &exe, &player, dir, cam) {
+                Ok(true) => {}
+                Ok(false) => return Ok(()),
+                Err(e) => log(format!("Error: {}: {e}", cam.name)),
             }
-            let url = stream_url(cam);
-            spawn_player(&player, cam, &url)?;
-            log(format!("{}: {url} opened in VLC", cam.name));
         }
         Ok(())
+    }
+
+    /// Returns false when cancelled.
+    fn open_one(
+        &self,
+        ctx: &Cancel,
+        exe: &Path,
+        player: &Path,
+        dir: &Path,
+        cam: &Camera,
+    ) -> Result<bool, String> {
+        check_player_config(cam)?;
+        if !self.running().contains(&cam.name) {
+            if port_ready(&cam.host, cam.port) {
+                return Err(format!(
+                    "local port {} is in use; stop the other viewer first",
+                    cam.port
+                ));
+            }
+            log(format!("{}: connecting to the camera …", cam.name));
+            let mut started = Children(vec![start_child(exe, cam, dir)?]);
+            match wait_ready(
+                ctx,
+                &started.0[0],
+                &cam.host,
+                cam.port,
+                Duration::from_secs(45),
+            ) {
+                Ok(()) => {}
+                Err(ReadyError::Cancelled) => return Ok(false),
+                Err(ReadyError::Failed(e)) => return Err(e),
+            }
+            if let Some(child) = started.0.pop() {
+                self.bridges
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push((cam.name.clone(), child));
+            }
+        }
+        let url = stream_url(cam);
+        spawn_player(player, cam, &url)?;
+        log(format!("{}: {url} opened in VLC", cam.name));
+        Ok(true)
     }
 }
 
