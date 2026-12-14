@@ -359,21 +359,30 @@ fn bm04_copy_audio_sample_rate() {
 /// server_test.go (Windows-only in Go; the socket option is set everywhere).
 #[test]
 fn reuse_addr_allows_immediate_rebind() {
-    let mut s = RtspServer::new(0, None);
-    s.listen_host = "127.0.0.1".into();
-    let ln = s.listen().unwrap();
-    let port = ln.local_addr().unwrap().port();
-    assert!(
-        socket2::SockRef::from(&ln).reuse_address().unwrap(),
-        "SO_REUSEADDR is not set"
-    );
-    let conn = TcpStream::connect(ln.local_addr().unwrap()).unwrap();
-    let (srv, _) = ln.accept().unwrap();
-    drop((conn, srv, ln));
-    let mut s2 = RtspServer::new(i64::from(port), None);
-    s2.listen_host = "127.0.0.1".into();
-    s2.listen()
-        .unwrap_or_else(|e| panic!("re-bind on port {port} failed: {e}"));
+    // A parallel test may take the freed port before the re-bind; that looks
+    // like a missing SO_REUSEADDR, so retry with fresh ports. A real regression
+    // (TIME_WAIT blocking the re-bind) fails every attempt.
+    let mut last = String::new();
+    for _ in 0..5 {
+        let mut s = RtspServer::new(0, None);
+        s.listen_host = "127.0.0.1".into();
+        let ln = s.listen().unwrap();
+        let port = ln.local_addr().unwrap().port();
+        assert!(
+            socket2::SockRef::from(&ln).reuse_address().unwrap(),
+            "SO_REUSEADDR is not set"
+        );
+        let conn = TcpStream::connect(ln.local_addr().unwrap()).unwrap();
+        let (srv, _) = ln.accept().unwrap();
+        drop((conn, srv, ln));
+        let mut s2 = RtspServer::new(i64::from(port), None);
+        s2.listen_host = "127.0.0.1".into();
+        match s2.listen() {
+            Ok(_) => return,
+            Err(e) => last = format!("re-bind on port {port} failed: {e}"),
+        }
+    }
+    panic!("{last}");
 }
 
 // --- Loopback tests through the real server, with a test seam for media ---
