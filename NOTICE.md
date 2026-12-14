@@ -16,5 +16,9 @@ own APK and executed in a bounded ARM64 emulator.
 
 Release binaries statically link [Unicorn](https://www.unicorn-engine.org/)
 (GPL-2.0) through the `unicorn-engine` crate; its source is available from the
-Unicorn project and from crates.io. Release packages carry the licenses of all
+Unicorn project and from crates.io. The app window uses the operating system's WebView, which is not bundled:
+WKWebView on macOS, the Microsoft Edge WebView2 Runtime on Windows and the
+dynamically linked WebKitGTK (LGPL-2.1-or-later) on Linux.
+
+Release packages carry the licenses of all
 Rust dependencies in `licenses/THIRD-PARTY-LICENSES.html`.

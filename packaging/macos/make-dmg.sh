@@ -11,13 +11,7 @@ trap 'rm -rf "$work"' EXIT
 app="$work/dmg/Momcozy Desktop.app"
 mkdir -p "$app/Contents/MacOS"
 cp "$binary" "$app/Contents/MacOS/momcozy-desktop"
-# The program shows its window in the browser. Start it in the background so
-# the launcher exits and a later double-click can open another window.
-cat > "$app/Contents/MacOS/launcher" <<'LAUNCHER'
-#!/bin/sh
-"$(dirname "$0")/momcozy-desktop" </dev/null >/dev/null 2>&1 &
-LAUNCHER
-chmod 755 "$app/Contents/MacOS/launcher" "$app/Contents/MacOS/momcozy-desktop"
+chmod 755 "$app/Contents/MacOS/momcozy-desktop"
 mkdir -p "$app/Contents/Resources"
 for file in "$@"; do cp "$file" "$app/Contents/Resources/"; done
 cat > "$app/Contents/Info.plist" <<PLIST
@@ -28,13 +22,12 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>Momcozy Desktop</string>
   <key>CFBundleDisplayName</key><string>Momcozy Desktop</string>
   <key>CFBundleIdentifier</key><string>io.github.gamewalker.momcozy-desktop</string>
-  <key>CFBundleExecutable</key><string>launcher</string>
+  <key>CFBundleExecutable</key><string>momcozy-desktop</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>LSUIElement</key><true/>
 </dict>
 </plist>
 PLIST

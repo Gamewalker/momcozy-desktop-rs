@@ -795,14 +795,19 @@ async fn handle(State(server): State<Arc<Server>>, request: Request) -> Response
     server.serve(request).await
 }
 
-/// The app: setup assistant, camera buttons and log in one browser window.
-pub async fn run(helper: Helper, data_dir: PathBuf, no_browser: bool) -> Result<(), String> {
+/// The app: setup assistant, camera buttons and log in one window. `show`
+/// presents the URL and returns whether a native window owns the app's lifetime.
+pub async fn run(
+    helper: Helper,
+    data_dir: PathBuf,
+    shutdown: CancellationToken,
+    show: impl FnOnce(String) -> bool + Send + 'static,
+) -> Result<(), String> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
         .map_err(|e| e.to_string())?;
     let address = listener.local_addr().map_err(|e| e.to_string())?;
     let token = random_token().map_err(|e| e.to_string())?;
-    let shutdown = CancellationToken::new();
     let origin = format!("http://{address}");
     let server = Arc::new(Server::new(
         token.clone(),
@@ -818,14 +823,9 @@ pub async fn run(helper: Helper, data_dir: PathBuf, no_browser: bool) -> Result<
     let url = format!("{origin}/{token}/");
     println!("Open camera setup: {url}");
     desktop::log("Momcozy Desktop started. Keep this window open; closing it stops the cameras.");
-    if !no_browser {
-        // Serve while the launcher runs: xdg-open may only return with the browser.
-        std::thread::spawn(move || {
-            if platform::open_browser(&url).is_err() {
-                println!("Open the URL above in your browser.");
-            }
-        });
-    }
+    let windowed = tokio::task::spawn_blocking(move || show(url))
+        .await
+        .unwrap_or(false);
     // Ctrl+C in a terminal and the window's Quit button end the app alike.
     let interrupt = desktop::interrupt_context();
     // Stop camera starts as soon as shutdown begins, not after requests drain.
@@ -840,8 +840,12 @@ pub async fn run(helper: Helper, data_dir: PathBuf, no_browser: bool) -> Result<
         on_interrupt.cancel();
     });
     let (watched, idle) = (server.clone(), shutdown.clone());
+    // A browser tab gives no close event, so an idle page ends the app instead.
     tokio::spawn(async move {
         loop {
+            if windowed {
+                return;
+            }
             tokio::time::sleep(Duration::from_secs(10)).await;
             if watched.idle() {
                 println!("The app window was closed; stopping.");
@@ -875,9 +879,17 @@ pub fn command(data_dir: &Path, no_browser: bool) -> bool {
         Ok(runtime) => runtime,
         Err(_) => return false,
     };
-    runtime
-        .block_on(run(Helper::bundled(), dir, no_browser))
-        .is_ok()
+    if no_browser {
+        return runtime
+            .block_on(run(
+                Helper::bundled(),
+                dir,
+                CancellationToken::new(),
+                |_| false,
+            ))
+            .is_ok();
+    }
+    crate::window::run(runtime, Helper::bundled(), dir)
 }
 
 /// Go's `commandForDir`: existing or damaged configurations stay in desktop mode.
