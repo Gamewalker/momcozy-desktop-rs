@@ -22,7 +22,7 @@ Keep the app window open during playback. Later, starting the executable opens t
 
 ## Reopen setup
 
-Click **Assistent neu starten** in the app window. For a separate installation, choose an empty **Privater Zielordner**. As an alternative to Google Play, the assistant can upload a matching base APK and ARM64 APK directly.
+Click **Assistent neu starten** in the app window. For a separate installation, choose an empty **Privater Zielordner**. As an alternative to Google Play, choose **Eigene APK-Dateien auswählen** and pick a matching base APK and ARM64 APK; they are checked where they are.
 
 ## Quick fixes
 
