@@ -1,6 +1,9 @@
 //! The app window, drawn natively with GPUI. It calls the setup server in
 //! process; only without a display does the app fall back to the browser page.
+use std::cell::Cell;
+use std::panic::AssertUnwindSafe;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
@@ -37,8 +40,14 @@ const KEEP_RUNNING: bool = cfg!(any(target_os = "macos", windows));
 /// which macOS requires for windows. Closing the window ends the app, except
 /// on macOS (Dock) and Windows (tray), where only the window goes away.
 pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBuf) -> bool {
-    // A platform that cannot start at all (no usable display) keeps the browser.
-    let Ok(app) = std::panic::catch_unwind(gpui_kit::application) else {
+    let start = Rc::new(Cell::new(Some((runtime, helper, dir))));
+    let ok = Arc::new(AtomicBool::new(false));
+    // GPUI panics when it cannot reach the display it was given (stale DISPLAY);
+    // the server only starts once it runs, so the browser can still take over.
+    let windowed = std::panic::catch_unwind(AssertUnwindSafe(|| {
+        run_windowed(start.clone(), ok.clone());
+    }));
+    if let Some((runtime, helper, dir)) = start.take() {
         println!("The app window is unavailable; opening the browser.");
         return runtime
             .block_on(wizard::run(
@@ -48,38 +57,16 @@ pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBu
                 |url, _| in_browser(url),
             ))
             .is_ok();
-    };
+    }
+    windowed.is_ok() && ok.load(Ordering::SeqCst)
+}
+
+type Start = Rc<Cell<Option<(tokio::runtime::Runtime, wizard::Helper, PathBuf)>>>;
+
+fn run_windowed(start: Start, ok: Arc<AtomicBool>) {
+    let app = gpui_kit::application();
     let (events, inbox) = unbounded_channel();
     let shutdown = CancellationToken::new();
-    let ok = Arc::new(AtomicBool::new(false));
-    let (open, done, stop, result) = (events.clone(), events.clone(), shutdown.clone(), ok.clone());
-    let quitting = shutdown.clone();
-    let server = std::thread::spawn(move || {
-        let show = move |url: String, server| {
-            let (reply, answer) = mpsc::channel();
-            if open
-                .send(AppEvent::Open(server, Handle::current(), reply))
-                .is_err()
-            {
-                return in_browser(url);
-            }
-            // A quit before the window opened blocks the main thread on this thread: stop waiting.
-            loop {
-                match answer.recv_timeout(Duration::from_millis(100)) {
-                    Ok(true) => return true,
-                    Ok(false) | Err(RecvTimeoutError::Disconnected) => return in_browser(url),
-                    Err(RecvTimeoutError::Timeout) if quitting.is_cancelled() => return true,
-                    Err(RecvTimeoutError::Timeout) => {}
-                }
-            }
-        };
-        let ran = runtime
-            .block_on(wizard::run(helper, dir, stop, show))
-            .is_ok();
-        result.store(ran, Ordering::SeqCst);
-        let _ = done.send(AppEvent::Done);
-    });
-    let server = Mutex::new(Some(server));
     let (reopen, failed) = (events.clone(), ok.clone());
     let app = app
         .with_assets(gpui_kit::assets::Assets)
@@ -88,6 +75,38 @@ pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBu
         let _ = reopen.send(AppEvent::Show);
     });
     app.run(move |cx| {
+        let Some((runtime, helper, dir)) = start.take() else {
+            return;
+        };
+        let (open, done, stop, result) =
+            (events.clone(), events.clone(), shutdown.clone(), ok.clone());
+        let quitting = shutdown.clone();
+        let server = std::thread::spawn(move || {
+            let show = move |url: String, server| {
+                let (reply, answer) = mpsc::channel();
+                if open
+                    .send(AppEvent::Open(server, Handle::current(), reply))
+                    .is_err()
+                {
+                    return in_browser(url);
+                }
+                // A quit before the window opened blocks the main thread on this thread: stop waiting.
+                loop {
+                    match answer.recv_timeout(Duration::from_millis(100)) {
+                        Ok(true) => return true,
+                        Ok(false) | Err(RecvTimeoutError::Disconnected) => return in_browser(url),
+                        Err(RecvTimeoutError::Timeout) if quitting.is_cancelled() => return true,
+                        Err(RecvTimeoutError::Timeout) => {}
+                    }
+                }
+            };
+            let ran = runtime
+                .block_on(wizard::run(helper, dir, stop, show))
+                .is_ok();
+            result.store(ran, Ordering::SeqCst);
+            let _ = done.send(AppEvent::Done);
+        });
+        let server = Mutex::new(Some(server));
         gpui_kit::init(cx);
         use gpui_kit::component::theme::{Theme, ThemeMode};
         Theme::change(ThemeMode::Light, None, cx);
@@ -139,7 +158,6 @@ pub fn run(runtime: tokio::runtime::Runtime, helper: wizard::Helper, dir: PathBu
         cx.spawn(async move |cx| dispatch(inbox, shutdown, cx).await)
             .detach();
     });
-    ok.load(Ordering::SeqCst)
 }
 
 /// Opens, reopens and closes the app window as the server and the platform ask.
@@ -189,6 +207,10 @@ async fn open(
 ) -> Result<()> {
     let (server, runtime, shutdown) = (server.clone(), runtime.clone(), shutdown.clone());
     let task = cx.update(|cx| {
+        // Linux without a display runs GPUI headless: its windows would be invisible.
+        if cx.compositor_name() == "headless" {
+            return Err(std::io::Error::other("no display"));
+        }
         let bounds = Bounds::centered(None, size(px(940.), px(900.)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -200,10 +222,10 @@ async fn open(
             icon: image::RgbaImage::from_raw(64, 64, icon_rgba()).map(Arc::new),
             ..Default::default()
         };
-        gpui_kit::open_window(options, cx, move |window, cx| {
+        Ok(gpui_kit::open_window(options, cx, move |window, cx| {
             cx.new(|cx| AppView::new(server, runtime, shutdown, window, cx))
-        })
-    });
+        }))
+    })?;
     let (window, _) = task.await?;
     window.update(cx, |_, window, cx| {
         window.activate_window();
@@ -292,7 +314,6 @@ struct AppView {
     busy: bool,
     stopped: bool,
     configured: bool,
-    replace_existing: bool,
     cameras: Vec<String>,
     running: Vec<String>,
     config_error: Option<String>,
@@ -451,7 +472,6 @@ impl AppView {
             busy: false,
             stopped: false,
             configured: false,
-            replace_existing: false,
             cameras: Vec::new(),
             running: Vec::new(),
             config_error: None,
@@ -481,6 +501,14 @@ impl AppView {
         };
         view.start_polling(cx);
         view.start_controls(queue, cx);
+        // A key or button released in another app or after closing never reaches the pad.
+        cx.observe_window_activation(window, |this, window, _| {
+            if !window.is_window_active() {
+                this.halt();
+            }
+        })
+        .detach();
+        cx.on_release(|this, _| this.halt()).detach();
         view
     }
 
@@ -567,13 +595,14 @@ impl AppView {
 
     /// Camera controls run in order so a stop never overtakes the move it ends.
     fn start_controls(&self, mut queue: UnboundedReceiver<Control>, cx: &mut Context<Self>) {
+        // Runs on after the window closes, so a queued stop still reaches the camera.
+        let (server, runtime) = (self.server.clone(), self.runtime.clone());
         cx.spawn(async move |this, cx| {
             while let Some((input, tries)) = queue.recv().await {
                 for _ in 0..tries {
-                    let Ok(reply) = this.read_with(cx, |this, _| this.call(input.clone())) else {
-                        return;
-                    };
-                    let result = match reply.await {
+                    let (server, input) = (server.clone(), input.clone());
+                    let reply = runtime.spawn(async move { server.call(input).await });
+                    let result = match reply.await.unwrap_or(wizard::Reply::Busy) {
                         wizard::Reply::Json(result) => result,
                         _ => json!({"ok": false}),
                     };
@@ -681,7 +710,6 @@ impl AppView {
             this.username
                 .update(cx, |input, cx| input.focus(window, cx));
         };
-        let replace = self.replace_existing;
         if self.use_apks {
             let (Some(base), Some(arm64)) = (self.base_apk.clone(), self.arm64_apk.clone()) else {
                 return self.set_status(error_text("apk_missing").unwrap_or_default(), true, cx);
@@ -697,7 +725,7 @@ impl AppView {
                         arm64.clone(),
                     );
                     let task = this.runtime.spawn(async move {
-                        server.prepare_apks(&dir, replace, &base, &arm64).await
+                        server.prepare_apks(&dir, false, &base, &arm64).await
                     });
                     Box::pin(async move {
                         task.await
@@ -711,7 +739,7 @@ impl AppView {
             let payload = request(json!({
                 "command": "preparePlay",
                 "dataDir": dir,
-                "replaceExisting": replace,
+                "replaceExisting": false,
                 "allowFallback": false,
                 "playVersionCode": 0,
                 "playAuth": "browser",
@@ -752,7 +780,7 @@ impl AppView {
         let payload = request(json!({
             "command": "configure",
             "allowFallback": false,
-            "replaceExisting": self.replace_existing,
+            "replaceExisting": false,
             "dataDir": Self::value(&self.data_dir, cx),
             "targetMode": "desktop",
             "basePort": port,
@@ -770,7 +798,6 @@ impl AppView {
             cx,
             move |this| Box::pin(this.call(payload.clone())),
             |this, result, _, cx| {
-                this.replace_existing = false;
                 let dir = result
                     .get("dataDir")
                     .and_then(Value::as_str)
@@ -854,9 +881,17 @@ impl AppView {
             prompt: Some("APK auswählen".into()),
         });
         cx.spawn(async move |this, cx| {
-            if let Ok(Ok(Some(mut paths))) = paths.await
-                && let Some(path) = paths.pop()
-            {
+            let picked = match paths.await {
+                Ok(Ok(paths)) => paths,
+                // On Linux the picker needs the XDG desktop portal.
+                Ok(Err(e)) => {
+                    let message = format!("Die Dateiauswahl ist nicht verfügbar: {e}");
+                    let _ = this.update(cx, |this, cx| this.set_status(message, true, cx));
+                    return;
+                }
+                Err(_) => None,
+            };
+            if let Some(path) = picked.and_then(|mut paths| paths.pop()) {
                 let _ = this.update(cx, |this, cx| {
                     *if arm64 {
                         &mut this.arm64_apk
@@ -896,6 +931,13 @@ impl AppView {
 }
 
 const TEXT: u32 = 0x23372f;
+const MONO: &str = if cfg!(target_os = "macos") {
+    "Menlo"
+} else if cfg!(windows) {
+    "Consolas"
+} else {
+    "DejaVu Sans Mono"
+};
 const MUTED: u32 = 0x53675b;
 const HINT: u32 = 0x647468;
 const BORDER: u32 = 0xdce4da;
@@ -1270,6 +1312,7 @@ impl AppView {
                 Button::new("back")
                     .outline()
                     .label("Zurück zu den Kameras")
+                    .disabled(self.busy)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.status = None;
                         this.page = Some(Page::Dashboard);
@@ -1336,13 +1379,7 @@ impl AppView {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .child(label),
                         )
-                        .child(
-                            div()
-                                .flex_1()
-                                .p_2()
-                                .font_family("monospace")
-                                .child(value.clone()),
-                        )
+                        .child(div().flex_1().p_2().font_family(MONO).child(value.clone()))
                         .child(
                             gpui_kit::component::clipboard::Clipboard::new(SharedString::from(
                                 format!("copy-{index}-{key}"),
@@ -1409,7 +1446,7 @@ impl AppView {
                     .bg(rgb(0x20231f))
                     .text_color(rgb(0xe4ebe1))
                     .text_size(px(12.))
-                    .font_family("monospace")
+                    .font_family(MONO)
                     .child(if text.is_empty() {
                         div()
                             .text_color(rgb(0xa9b6a8))
