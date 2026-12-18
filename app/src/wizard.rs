@@ -95,6 +95,8 @@ pub struct Server {
     viewer: Arc<desktop::Viewer>,
     stop: desktop::Cancel,
     last_seen: Mutex<Instant>,
+    /// The camera a PTZ move started and no stop ended yet, stopped on shutdown.
+    moving: Mutex<Option<(PathBuf, usize)>>,
 }
 
 /// The answer to one app command.
@@ -195,6 +197,7 @@ impl Server {
             viewer: Arc::default(),
             stop: desktop::Cancel::default(),
             last_seen: Mutex::new(Instant::now()),
+            moving: Mutex::new(None),
         }
     }
 
@@ -429,6 +432,9 @@ impl Server {
             let (dir, viewer) = (PathBuf::from(self.viewer_dir()), self.viewer.clone());
             let control = match (index, command.as_str(), direction, level) {
                 (Some(i), "ptz", Some(d), _) => {
+                    if let Ok(mut moving) = self.moving.lock() {
+                        *moving = (d != momcozy_bridge::Ptz::Stop).then(|| (dir.clone(), i));
+                    }
                     tokio::task::spawn_blocking(move || desktop::ptz(&dir, i, d))
                 }
                 (Some(i), "zoom", _, Some(l)) => {
@@ -922,10 +928,21 @@ pub async fn run(
     } else {
         serve(listener, app, &shutdown).await?;
     }
-    let viewer = server.viewer.clone();
-    tokio::task::spawn_blocking(move || viewer.stop_all())
-        .await
-        .map_err(|e| e.to_string())
+    let (viewer, moving) = (
+        server.viewer.clone(),
+        server.moving.lock().ok().and_then(|mut m| m.take()),
+    );
+    tokio::task::spawn_blocking(move || {
+        // A move whose stop never came (quit while holding an arrow) would turn to the end stop.
+        if let Some((dir, i)) = moving
+            && let Err(e) = desktop::ptz(&dir, i, momcozy_bridge::Ptz::Stop)
+        {
+            desktop::log(format!("Error: {e}"));
+        }
+        viewer.stop_all()
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 async fn serve(
@@ -1031,6 +1048,24 @@ mod tests {
             builder = builder.header("x-setup-token", token);
         }
         builder.body(Body::from(body.to_string())).expect("request")
+    }
+
+    #[tokio::test]
+    async fn shutdown_knows_the_unstopped_move() {
+        let dir = std::env::temp_dir().join(format!("momcozy-moving-{}", std::process::id()));
+        let s = server(no_helper(), dir.to_str().expect("dir"));
+        let ptz = |direction: &str| {
+            let mut input = Map::new();
+            input.insert("command".into(), json!("ptz"));
+            input.insert("camera".into(), json!(1));
+            input.insert("direction".into(), json!(direction));
+            input
+        };
+        // Without a camera configuration the call fails, but the move is still tracked.
+        s.call(ptz("left")).await;
+        assert_eq!(*s.moving.lock().expect("lock"), Some((dir.clone(), 1)));
+        s.call(ptz("stop")).await;
+        assert_eq!(*s.moving.lock().expect("lock"), None);
     }
 
     #[tokio::test]

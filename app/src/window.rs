@@ -12,7 +12,7 @@ use std::time::Duration;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::radio::{Radio, RadioGroup};
-use gpui_kit::component::{Disableable, StyledExt};
+use gpui_kit::component::{ActiveTheme, Disableable, StyledExt};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use serde_json::{Map, Value, json};
@@ -931,13 +931,6 @@ impl AppView {
 }
 
 const TEXT: u32 = 0x23372f;
-const MONO: &str = if cfg!(target_os = "macos") {
-    "Menlo"
-} else if cfg!(windows) {
-    "Consolas"
-} else {
-    "DejaVu Sans Mono"
-};
 const MUTED: u32 = 0x53675b;
 const HINT: u32 = 0x647468;
 const BORDER: u32 = 0xdce4da;
@@ -1379,7 +1372,13 @@ impl AppView {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .child(label),
                         )
-                        .child(div().flex_1().p_2().font_family(MONO).child(value.clone()))
+                        .child(
+                            div()
+                                .flex_1()
+                                .p_2()
+                                .font_family(cx.theme().mono_font_family.clone())
+                                .child(value.clone()),
+                        )
                         .child(
                             gpui_kit::component::clipboard::Clipboard::new(SharedString::from(
                                 format!("copy-{index}-{key}"),
@@ -1446,7 +1445,7 @@ impl AppView {
                     .bg(rgb(0x20231f))
                     .text_color(rgb(0xe4ebe1))
                     .text_size(px(12.))
-                    .font_family(MONO)
+                    .font_family(cx.theme().mono_font_family.clone())
                     .child(if text.is_empty() {
                         div()
                             .text_color(rgb(0xa9b6a8))
