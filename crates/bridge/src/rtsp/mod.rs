@@ -70,7 +70,7 @@ pub(crate) struct ClientTransport {
     audio_rtcp_port: i64,
     back_audio_rtp_port: i64,
     back_audio_rtcp_port: i64,
-    video_rtp_channel: u8,
+    video_rtp_channel: Option<u8>,
     video_rtcp_channel: u8,
     audio_rtp_channel: u8,
     audio_rtcp_channel: u8,
@@ -89,7 +89,7 @@ impl Default for ClientTransport {
             audio_rtcp_port: 0,
             back_audio_rtp_port: 0,
             back_audio_rtcp_port: 0,
-            video_rtp_channel: 0,
+            video_rtp_channel: None,
             video_rtcp_channel: 0,
             audio_rtp_channel: 2,
             audio_rtcp_channel: 0,
@@ -647,6 +647,8 @@ impl CameraStream {
                 Ok(()) => {
                     self.connecting.store(false, Ordering::SeqCst);
                     self.active.store(true, Ordering::SeqCst);
+                    drop(st);
+                    self.watch_video(&bridge, Duration::from_secs(8));
                     return;
                 }
                 Err(e) => {
@@ -659,6 +661,29 @@ impl CameraStream {
             }
             drop(st);
             attempt += 1;
+        }
+    }
+
+    /// Reuse the start thread after negotiation. A track can fall silent
+    /// or reach EOF while WebRTC still reports a connected peer.
+    fn watch_video(self: &Arc<Self>, bridge: &Arc<WebRtcBridge>, timeout: Duration) {
+        let started = Instant::now();
+        let mut delay = timeout;
+        loop {
+            std::thread::sleep(delay);
+            let st = lock(&self.state);
+            if !self.is_active() || !Arc::ptr_eq(bridge, &st.webrtc_bridge) {
+                return;
+            }
+            let Some(last) = self.forwarder.video_idle_since(started) else {
+                delay = timeout;
+                continue;
+            };
+            delay = timeout.saturating_sub(last.elapsed());
+            if delay.is_zero() {
+                self.recover_bridge(st, errorf!("no video RTP for {:?}", timeout));
+                return;
+            }
         }
     }
 
@@ -701,7 +726,14 @@ impl CameraStream {
     /// handleBridgeError replaces only the failed camera-facing session; the
     /// RTSP clients stay connected and resume with the replacement.
     fn handle_bridge_error(self: &Arc<Self>, err: Error) {
-        let mut st = lock(&self.state);
+        self.recover_bridge(lock(&self.state), err);
+    }
+
+    fn recover_bridge(
+        self: &Arc<Self>,
+        mut st: std::sync::MutexGuard<'_, StreamState>,
+        err: Error,
+    ) {
         // While a replacement is connecting, Start handles its own failure.
         if st.handling_error || self.is_connecting() || !self.is_active() {
             return;

@@ -77,7 +77,7 @@ struct UdpBackchannel {
 }
 
 pub(crate) struct RtpClient {
-    pub(crate) playing: bool,
+    playing_since: Option<Instant>,
     transport_mode: TransportMode,
     video_conn: Option<UdpSocket>,
     audio_conn: Option<UdpSocket>,
@@ -86,7 +86,7 @@ pub(crate) struct RtpClient {
     backchannel_client_port: i64,
     backchannel: Option<UdpBackchannel>,
     tcp_conn: Option<Arc<dyn MediaConn>>,
-    video_rtp_channel: u8,
+    video_rtp_channel: Option<u8>,
     audio_rtp_channel: u8,
     back_audio_rtp_channel: u8,
 }
@@ -208,7 +208,7 @@ impl ForwarderState {
         };
         let mut dead_clients = Vec::new();
         for (session_id, client) in self.clients.iter() {
-            if !client.playing {
+            if client.playing_since.is_none() {
                 continue;
             }
             match client.transport_mode {
@@ -232,10 +232,11 @@ impl ForwarderState {
                     }
                 }
                 TransportMode::Tcp => {
-                    let Some(conn) = &client.tcp_conn else {
+                    let (Some(conn), Some(channel)) = (&client.tcp_conn, client.video_rtp_channel)
+                    else {
                         continue;
                     };
-                    match conn.write_media(&interleaved(client.video_rtp_channel, &data)) {
+                    match conn.write_media(&interleaved(channel, &data)) {
                         Err(e) if is_dead_client_error(&e) => dead_clients.push(session_id.clone()),
                         Err(e) => {
                             error!(err = e; "Error forwarding video packet to TCP client {}", session_id)
@@ -244,7 +245,7 @@ impl ForwarderState {
                             self.first_video_packet = false;
                             info!(
                                 "Successfully sent first video packet to TCP client {} on channel {}",
-                                session_id, client.video_rtp_channel
+                                session_id, channel
                             );
                         }
                         Ok(()) => {}
@@ -288,7 +289,7 @@ impl ForwarderState {
         };
         let mut dead = Vec::new();
         for (session_id, client) in self.clients.iter() {
-            if !client.playing {
+            if client.playing_since.is_none() {
                 continue;
             }
             match client.transport_mode {
@@ -412,7 +413,7 @@ impl RtpForwarder {
             return Ok(());
         }
         let mut client = RtpClient {
-            playing: false,
+            playing_since: None,
             transport_mode: TransportMode::Udp,
             video_conn: None,
             audio_conn: None,
@@ -421,7 +422,7 @@ impl RtpForwarder {
             backchannel_client_port: 0,
             backchannel: None,
             tcp_conn: None,
-            video_rtp_channel: 0,
+            video_rtp_channel: None,
             audio_rtp_channel: 0,
             back_audio_rtp_channel: 0,
         };
@@ -491,14 +492,14 @@ impl RtpForwarder {
         &self,
         session_id: &str,
         conn: Arc<dyn MediaConn>,
-        video_rtp_channel: u8,
+        video_rtp_channel: Option<u8>,
         audio_rtp_channel: u8,
         back_audio_rtp_channel: u8,
     ) -> Result<()> {
         let mut s = lock(&self.state);
         if let Some(c) = s.clients.get_mut(session_id) {
             trace!(
-                "TCP client {} already exists, updating channels (video:{}->{}, audio:{}->{}, back:{}->{})",
+                "TCP client {} already exists, updating channels (video:{:?}->{:?}, audio:{}->{}, back:{}->{})",
                 session_id,
                 c.video_rtp_channel,
                 video_rtp_channel,
@@ -515,7 +516,7 @@ impl RtpForwarder {
         s.clients.insert(
             session_id.to_string(),
             RtpClient {
-                playing: false,
+                playing_since: None,
                 transport_mode: TransportMode::Tcp,
                 video_conn: None,
                 audio_conn: None,
@@ -530,7 +531,7 @@ impl RtpForwarder {
             },
         );
         trace!(
-            "Added TCP RTP client {} (video channel:{}, audio channel:{}, back audio channel:{})",
+            "Added TCP RTP client {} (video channel:{:?}, audio channel:{}, back audio channel:{})",
             session_id, video_rtp_channel, audio_rtp_channel, back_audio_rtp_channel
         );
         Ok(())
@@ -544,6 +545,18 @@ impl RtpForwarder {
             }
             trace!("Removed RTP client {}", session_id);
         }
+    }
+
+    /// Only PLAY sessions expect video. Audio and RTSP keepalives must
+    /// never mask a stalled video track.
+    pub(super) fn video_idle_since(&self, started: Instant) -> Option<Instant> {
+        let s = lock(&self.state);
+        s.clients
+            .values()
+            .filter(|c| c.video_conn.is_some() || c.video_rtp_channel.is_some())
+            .filter_map(|c| c.playing_since)
+            .min()
+            .map(|play| s.video.last_at.unwrap_or(started).max(started).max(play))
     }
 
     pub(crate) fn forward_video_packet(&self, packet: &Packet) {
@@ -630,12 +643,15 @@ impl RtpForwarder {
 
     #[cfg(test)]
     pub(crate) fn is_playing(&self, id: &str) -> bool {
-        lock(&self.state).clients.get(id).is_some_and(|c| c.playing)
+        lock(&self.state)
+            .clients
+            .get(id)
+            .is_some_and(|c| c.playing_since.is_some())
     }
 
     pub(crate) fn play_client(&self, id: &str) {
         if let Some(c) = lock(&self.state).clients.get_mut(id) {
-            c.playing = true;
+            c.playing_since.get_or_insert_with(Instant::now);
         }
     }
 }
@@ -731,7 +747,7 @@ pub(crate) mod tests {
     fn tcp_forwarder() -> (Arc<RtpForwarder>, Arc<CaptureConn>) {
         let f = RtpForwarder::new();
         let c = Arc::new(CaptureConn::default());
-        f.add_tcp_client("test", c.clone(), 0, 2, 4).unwrap();
+        f.add_tcp_client("test", c.clone(), Some(0), 2, 4).unwrap();
         (f, c)
     }
 
@@ -791,6 +807,28 @@ pub(crate) mod tests {
                 prev = got.header.timestamp;
             }
         }
+    }
+
+    #[test]
+    fn video_timeout_starts_at_play_and_ignores_audio_only_clients() {
+        let (f, _) = tcp_forwarder();
+        let started = Instant::now() - Duration::from_secs(30);
+        f.add_udp_client("audio", 0, 5004).unwrap();
+        f.play_client("audio");
+        let audio = Arc::new(CaptureConn::default());
+        f.add_tcp_client("audio-tcp", audio.clone(), None, 0, 2)
+            .unwrap();
+        f.play_client("audio-tcp");
+        assert_eq!(f.video_idle_since(started), None);
+        let before_play = Instant::now();
+        f.play_client("test");
+        let play = f.video_idle_since(started).unwrap();
+        assert!(play >= before_play);
+        f.play_client("test");
+        assert_eq!(f.video_idle_since(started), Some(play));
+        f.forward_video_packet(&pkt(1, 0, 42, &[0x65]));
+        assert!(f.video_idle_since(started).unwrap() >= play);
+        assert!(audio.take().is_empty());
     }
 
     #[test]

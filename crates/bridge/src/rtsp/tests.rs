@@ -184,7 +184,7 @@ fn replace_bridge_reattaches_error_handler() {
     let conn = Arc::new(RtspConn::new(s));
     first
         .rtp_forwarder
-        .add_tcp_client("viewer", conn.clone(), 0, 2, 4)
+        .add_tcp_client("viewer", conn.clone(), Some(0), 2, 4)
         .unwrap();
     first.rtp_forwarder.play_client("viewer");
     lock(&stream.state).clients.insert(
@@ -219,10 +219,7 @@ fn replace_bridge_reattaches_error_handler() {
     );
     assert!(Arc::ptr_eq(&current.rtp_forwarder, &forwarder) && forwarder.client_count() == 1);
     assert!(
-        lock(&forwarder.state)
-            .clients
-            .get("viewer")
-            .is_some_and(|c| c.playing),
+        forwarder.is_playing("viewer"),
         "replacement bridge must retain the viewer's PLAY state"
     );
 }
@@ -540,6 +537,25 @@ fn loopback_minimal_client_tcp_interleaved() {
     r.read_exact(&mut body).unwrap();
     assert_eq!(&body[12..], &[0x65, 0x88]);
     assert_eq!(body[1] & 0x7f, 96);
+
+    // A silent camera must trigger recovery without another RTSP handshake.
+    let (tx, rx) = mpsc::channel();
+    set_override(&stream, move || tx.send(()).unwrap());
+    let bridge = lock(&stream.state).webrtc_bridge.clone();
+    let watching = stream.clone();
+    std::thread::spawn(move || watching.watch_video(&bridge, Duration::from_millis(100)));
+    rx.recv_timeout(Duration::from_secs(2))
+        .expect("silent video did not restart");
+    assert!(stream.forwarder.is_playing(&session));
+    stream
+        .forwarder
+        .forward_video_packet(&pkt(1, 0, 42, &[0x65, 0x99]));
+    r.read_exact(&mut head).unwrap();
+    assert_eq!((head[0], head[1]), (b'$', 0));
+    r.read_exact(&mut body).unwrap();
+    assert_eq!(&body[12..], &[0x65, 0x99]);
+    assert_eq!(u16::from_be_bytes([body[2], body[3]]), 8);
+    assert_eq!(&body[8..12], &99u32.to_be_bytes());
 
     write!(
         conn,
