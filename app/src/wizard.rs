@@ -97,6 +97,16 @@ pub struct Server {
     last_seen: Mutex<Instant>,
 }
 
+/// The answer to one app command.
+#[derive(Debug)]
+pub enum Reply {
+    Json(Value),
+    /// Another setup operation is still running.
+    Busy,
+    /// A malformed request.
+    Invalid(&'static str),
+}
+
 fn fail(code: &str, message: &str) -> Value {
     json!({"ok": false, "error": code, "message": message})
 }
@@ -186,6 +196,11 @@ impl Server {
             stop: desktop::Cancel::default(),
             last_seen: Mutex::new(Instant::now()),
         }
+    }
+
+    /// The data directory the app started with.
+    pub fn data_dir(&self) -> &str {
+        &self.data_dir
     }
 
     fn touch(&self) {
@@ -357,9 +372,18 @@ impl Server {
         let input = serde_json::Deserializer::from_slice(&body)
             .into_iter::<Value>()
             .next();
-        let Some(Ok(Value::Object(mut input))) = input else {
+        let Some(Ok(Value::Object(input))) = input else {
             return http_error(StatusCode::BAD_REQUEST, "Invalid JSON");
         };
+        match self.call(input).await {
+            Reply::Json(value) => write_json(&value),
+            Reply::Busy => busy(),
+            Reply::Invalid(message) => http_error(StatusCode::BAD_REQUEST, message),
+        }
+    }
+
+    /// Runs one app command, as the page's `api` requests and the app window send it.
+    pub async fn call(self: &Arc<Self>, mut input: Map<String, Value>) -> Reply {
         let command = input
             .get("command")
             .and_then(Value::as_str)
@@ -367,11 +391,11 @@ impl Server {
             .to_string();
         if command == "cancel" {
             let cancelled = self.cancel_operation().await;
-            return write_json(&json!({"ok": true, "cancelled": cancelled}));
+            return Reply::Json(json!({"ok": true, "cancelled": cancelled}));
         }
         if command == "state" {
             let since = input.get("since").and_then(Value::as_u64).unwrap_or(0);
-            return write_json(&self.app_state(since));
+            return Reply::Json(self.app_state(since));
         }
         if command == "open" {
             let which = input
@@ -383,10 +407,10 @@ impl Server {
                         .collect::<Option<Vec<usize>>>()
                 });
             let Some(which) = which.filter(|w| !w.is_empty() && w.iter().all(|&i| i < 64)) else {
-                return http_error(StatusCode::BAD_REQUEST, "Invalid cameras");
+                return Reply::Invalid("Invalid cameras");
             };
             self.open_cameras(self.viewer_dir(), Some(which), false);
-            return write_json(&json!({"ok": true}));
+            return Reply::Json(json!({"ok": true}));
         }
         if command == "ptz" || command == "zoom" {
             let index = input
@@ -410,9 +434,9 @@ impl Server {
                 (Some(i), "zoom", _, Some(l)) => {
                     tokio::task::spawn_blocking(move || viewer.zoom(&dir, i, l))
                 }
-                _ => return http_error(StatusCode::BAD_REQUEST, "Invalid camera control"),
+                _ => return Reply::Invalid("Invalid camera control"),
             };
-            return write_json(&match control.await {
+            return Reply::Json(match control.await {
                 Ok(Ok(())) => json!({"ok": true}),
                 Ok(Err(e)) => {
                     desktop::log(format!("Error: {e}"));
@@ -424,24 +448,24 @@ impl Server {
         if command == "close" {
             // Shutdown also cancels a running setup operation.
             self.shutdown.cancel();
-            return write_json(&json!({"ok": true}));
+            return Reply::Json(json!({"ok": true}));
         }
         let Some((ctx, _finish)) = self.begin_operation() else {
-            return busy();
+            return Reply::Busy;
         };
         if command == "launch" {
             let Ok(mut state) = self.state.lock() else {
-                return write_json(&fail("setup_failed", "Setup state unavailable."));
+                return Reply::Json(fail("setup_failed", "Setup state unavailable."));
             };
             if state.ready_dir.is_empty() {
-                return write_json(&json!({"ok": false, "message": "Complete setup first."}));
+                return Reply::Json(json!({"ok": false, "message": "Complete setup first."}));
             }
             let dir = state.ready_dir.clone();
             state.active_dir.clone_from(&dir);
             drop(state);
             // A new configuration replaces the bridges of the previous one.
             self.open_cameras(dir, None, true);
-            return write_json(&json!({"ok": true}));
+            return Reply::Json(json!({"ok": true}));
         }
         if input
             .get("dataDir")
@@ -451,7 +475,7 @@ impl Server {
             input.insert("dataDir".into(), Value::String(self.data_dir.clone()));
         }
         if command != "preparePlay" && command != "configure" {
-            return http_error(StatusCode::BAD_REQUEST, "Unknown action");
+            return Reply::Invalid("Unknown action");
         }
         let result = invoke_helper(&ctx, &self.helper, &Value::Object(input)).await;
         if command == "configure"
@@ -464,7 +488,7 @@ impl Server {
                 .unwrap_or("")
                 .to_string();
         }
-        write_json(&result)
+        Reply::Json(result)
     }
 
     async fn handle_apk_upload(&self, ctx: &OpCtx, content_type: &str, body: Body) -> Value {
@@ -581,6 +605,35 @@ impl Server {
         let (Some(base), Some(arm64)) = (base_apk, arm64_apk) else {
             return fail("apk_missing", "Select both the base APK and the ARM64 APK.");
         };
+        self.prepare_apks_with(ctx, input, &base, &arm64).await
+    }
+
+    /// Checks two APK files the user picked in the app window; they stay where they are.
+    pub async fn prepare_apks(
+        self: &Arc<Self>,
+        data_dir: &str,
+        replace_existing: bool,
+        base: &Path,
+        arm64: &Path,
+    ) -> Reply {
+        let Some((ctx, _finish)) = self.begin_operation() else {
+            return Reply::Busy;
+        };
+        let mut input = Map::new();
+        input.insert("command".into(), "prepareApks".into());
+        input.insert("allowFallback".into(), false.into());
+        input.insert("dataDir".into(), data_dir.trim().into());
+        input.insert("replaceExisting".into(), replace_existing.into());
+        Reply::Json(self.prepare_apks_with(&ctx, input, base, arm64).await)
+    }
+
+    async fn prepare_apks_with(
+        &self,
+        ctx: &OpCtx,
+        mut input: Map<String, Value>,
+        base: &Path,
+        arm64: &Path,
+    ) -> Value {
         let mut data_dir = input
             .get("dataDir")
             .and_then(Value::as_str)
@@ -796,12 +849,13 @@ async fn handle(State(server): State<Arc<Server>>, request: Request) -> Response
 }
 
 /// The app: setup assistant, camera buttons and log in one window. `show`
-/// presents the URL and returns whether a native window owns the app's lifetime.
+/// presents the app and returns whether a native window owns the app's lifetime;
+/// otherwise the page at the URL is served to a browser.
 pub async fn run(
     helper: Helper,
     data_dir: PathBuf,
     shutdown: CancellationToken,
-    show: impl FnOnce(String) -> bool + Send + 'static,
+    show: impl FnOnce(String, Arc<Server>) -> bool + Send + 'static,
 ) -> Result<(), String> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
@@ -821,8 +875,8 @@ pub async fn run(
         .layer(DefaultBodyLimit::disable())
         .with_state(server.clone());
     let url = format!("{origin}/{token}/");
-    println!("Open camera setup: {url}");
-    let windowed = tokio::task::spawn_blocking(move || show(url))
+    let shown = server.clone();
+    let windowed = tokio::task::spawn_blocking(move || show(url, shown))
         .await
         .unwrap_or(false);
     desktop::log(match windowed {
@@ -861,6 +915,24 @@ pub async fn run(
             }
         });
     }
+    if windowed {
+        // The window calls the server directly; nothing is served over HTTP.
+        drop(listener);
+        shutdown.cancelled().await;
+    } else {
+        serve(listener, app, &shutdown).await?;
+    }
+    let viewer = server.viewer.clone();
+    tokio::task::spawn_blocking(move || viewer.stop_all())
+        .await
+        .map_err(|e| e.to_string())
+}
+
+async fn serve(
+    listener: tokio::net::TcpListener,
+    app: axum::Router,
+    shutdown: &CancellationToken,
+) -> Result<(), String> {
     let graceful = shutdown.clone();
     let serving = axum::serve(listener, app)
         .with_graceful_shutdown(async move { graceful.cancelled().await });
@@ -871,10 +943,7 @@ pub async fn run(
             let _ = tokio::time::timeout(Duration::from_secs(2), &mut serving).await;
         }
     }
-    let viewer = server.viewer.clone();
-    tokio::task::spawn_blocking(move || viewer.stop_all())
-        .await
-        .map_err(|e| e.to_string())
+    Ok(())
 }
 
 /// `setup` command entry: serve the app until it is closed.
@@ -892,7 +961,10 @@ pub fn command(data_dir: &Path, no_browser: bool) -> bool {
                 Helper::bundled(),
                 dir,
                 CancellationToken::new(),
-                |_| false,
+                |url, _| {
+                    println!("Open camera setup: {url}");
+                    false
+                },
             ))
             .is_ok();
     }
@@ -1359,5 +1431,46 @@ mod tests {
             std::fs::read_to_string(out).expect("stdin"),
             r#"{"basePort":18554,"command":"configure","dataDir":"\u003cd\u003e"}"#
         );
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn window_prepares_picked_apks_in_place() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let out = dir.path().join("stdin.json");
+        let helper = script_helper(
+            dir.path(),
+            &format!(
+                "#!/bin/sh\ncat > '{}'\nprintf '{{\"ok\":true}}'\n",
+                out.display()
+            ),
+        );
+        let s = server(helper, "/default");
+        let (base, arm64) = (dir.path().join("base.apk"), dir.path().join("arm.apk"));
+        let reply = s.prepare_apks(" /data ", true, &base, &arm64).await;
+        assert!(
+            matches!(reply, Reply::Json(ref v) if v["ok"] == true),
+            "{reply:?}"
+        );
+        let request: Value =
+            serde_json::from_str(&std::fs::read_to_string(&out).expect("stdin")).expect("json");
+        assert_eq!(request["command"], "prepareApks");
+        assert_eq!(request["dataDir"], "/data");
+        assert_eq!(request["replaceExisting"], true);
+        assert_eq!(request["appCacheDir"], "/data/app-cache");
+        assert_eq!(request["baseApk"], base.to_string_lossy().as_ref());
+        assert_eq!(request["arm64Apk"], arm64.to_string_lossy().as_ref());
+        // An operation still running makes the window cancel before it retries.
+        let (_ctx, _finish) = s.begin_operation().expect("free");
+        assert!(matches!(
+            s.prepare_apks("", false, &base, &arm64).await,
+            Reply::Busy
+        ));
+        let configure = json!({"command": "configure"});
+        assert!(matches!(
+            s.call(configure.as_object().cloned().unwrap_or_default())
+                .await,
+            Reply::Busy
+        ));
     }
 }

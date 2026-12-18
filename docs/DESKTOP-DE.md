@@ -6,7 +6,7 @@ BM04-Kameras mit Bild und Ton auf Windows, Linux oder macOS ansehen.
 
 - Kameras in der Momcozy-App mit deinem Konto koppeln.
 - Momcozy-Zugangsdaten für DE/EU und ein Google-Konto bereithalten.
-- [VLC](https://www.videolan.org/vlc/) und Chrome, Edge, Chromium oder Brave (nur für die Google-Anmeldung) installieren. Die App läuft in einem eigenen Fenster mit der WebView des Systems: unter macOS und aktuellem Windows 10/11 ist nichts zu installieren (sonst die Microsoft Edge WebView2 Runtime). Linux braucht WebKitGTK 4.1 und GTK 3, z. B. `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0` (Debian/Ubuntu ab 22.04).
+- [VLC](https://www.videolan.org/vlc/) und Chrome, Edge, Chromium oder Brave (nur für die Google-Anmeldung) installieren. Die App zeichnet ein eigenes natives Fenster mit [GPUI](https://gpui.rs): unter macOS und Windows 10/11 ist nichts zu installieren. Linux braucht xkbcommon, Fontconfig und einen Vulkan-Treiber, z. B. `sudo apt install libxkbcommon-x11-0 libfontconfig1 mesa-vulkan-drivers` (Debian/Ubuntu ab 22.04).
 - [Aktuelles Paket herunterladen](https://github.com/Gamewalker/momcozy-desktop-rs/releases/latest). Für macOS die `.dmg` öffnen und **Momcozy Desktop** in den Ordner **Programme** ziehen; sonst das Archiv vollständig entpacken.
 
 **Für die Momcozy-Anmeldung brauchst du eine E-Mail-Adresse und ein gesetztes Passwort für dein Momcozy-Konto. Die Anmeldung über Google oder Facebook wird nicht unterstützt.** Die separate Google-Anmeldung dient dem App-Download aus Google Play.

@@ -15,24 +15,25 @@ path = "src/main.rs"
 
 [dependencies]
 axum = "0.8.9"
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 clap = { version = "4.6.10", features = ["derive"] }
 ctrlc = { version = "3.5.4", features = ["termination"] }
 dunce = "1.0.5"
 futures-util = "0.3.34"
 getrandom = "0.4.4"
+gpui-kit = "1"
 hex = "0.4.3"
 http-body-util = "0.1.5"
+image = { version = "0.25.10", default-features = false }
 momcozy-bridge = { path = "../crates/bridge" }
 momcozy-setup = { path = "../crates/setup" }
 multer = "3.1.0"
 percent-encoding = "2.3.2"
 serde_json = "1.0.157"
-tao = "0.37.3"
 tempfile = "3.27.0"
 tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "net", "process", "time", "sync", "io-util", "fs"] }
 tokio-util = "0.7.20"
 which = "8.0.7"
-wry = "0.57.4"
 
 [target."cfg(unix)".dependencies]
 nix = { version = "0.32.0", features = ["signal", "process"] }
@@ -43,6 +44,3 @@ win32job = "2.1.0"
 
 [target."cfg(windows)".build-dependencies]
 winresource = "0.1"
-
-[target.'cfg(target_os = "macos")'.dependencies]
-muda = "0.21.2"
