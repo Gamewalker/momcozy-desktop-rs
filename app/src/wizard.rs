@@ -96,7 +96,8 @@ pub struct Server {
     stop: desktop::Cancel,
     last_seen: Mutex<Instant>,
     /// The camera a PTZ move started and no stop ended yet, stopped on shutdown.
-    moving: Mutex<Option<(PathBuf, usize)>>,
+    /// Held across each PTZ call, so shutdown waits for a move in flight.
+    moving: tokio::sync::Mutex<Option<(PathBuf, usize)>>,
 }
 
 /// The answer to one app command.
@@ -197,7 +198,7 @@ impl Server {
             viewer: Arc::default(),
             stop: desktop::Cancel::default(),
             last_seen: Mutex::new(Instant::now()),
-            moving: Mutex::new(None),
+            moving: tokio::sync::Mutex::new(None),
         }
     }
 
@@ -430,19 +431,33 @@ impl Server {
                 .and_then(|l| u32::try_from(l).ok())
                 .filter(|l| (1..=8).contains(l));
             let (dir, viewer) = (PathBuf::from(self.viewer_dir()), self.viewer.clone());
-            let control = match (index, command.as_str(), direction, level) {
+            let result = match (index, command.as_str(), direction, level) {
                 (Some(i), "ptz", Some(d), _) => {
-                    if let Ok(mut moving) = self.moving.lock() {
-                        *moving = (d != momcozy_bridge::Ptz::Stop).then(|| (dir.clone(), i));
+                    let mut moving = self.moving.lock().await;
+                    let stop = d == momcozy_bridge::Ptz::Stop;
+                    if !stop && self.shutdown.is_cancelled() {
+                        return Reply::Json(
+                            json!({"ok": false, "message": "The app is quitting."}),
+                        );
                     }
-                    tokio::task::spawn_blocking(move || desktop::ptz(&dir, i, d))
+                    if !stop {
+                        *moving = Some((dir.clone(), i));
+                    }
+                    let target = (dir.clone(), i);
+                    let result =
+                        tokio::task::spawn_blocking(move || desktop::ptz(&dir, i, d)).await;
+                    // A failed stop keeps the camera tracked for the shutdown stop.
+                    if stop && matches!(result, Ok(Ok(()))) && moving.as_ref() == Some(&target) {
+                        *moving = None;
+                    }
+                    result
                 }
                 (Some(i), "zoom", _, Some(l)) => {
-                    tokio::task::spawn_blocking(move || viewer.zoom(&dir, i, l))
+                    tokio::task::spawn_blocking(move || viewer.zoom(&dir, i, l)).await
                 }
                 _ => return Reply::Invalid("Invalid camera control"),
             };
-            return Reply::Json(match control.await {
+            return Reply::Json(match result {
                 Ok(Ok(())) => json!({"ok": true}),
                 Ok(Err(e)) => {
                     desktop::log(format!("Error: {e}"));
@@ -928,10 +943,8 @@ pub async fn run(
     } else {
         serve(listener, app, &shutdown).await?;
     }
-    let (viewer, moving) = (
-        server.viewer.clone(),
-        server.moving.lock().ok().and_then(|mut m| m.take()),
-    );
+    // Waits for a PTZ call in flight; later moves see the shutdown and are refused.
+    let (viewer, moving) = (server.viewer.clone(), server.moving.lock().await.take());
     tokio::task::spawn_blocking(move || {
         // A move whose stop never came (quit while holding an arrow) would turn to the end stop.
         if let Some((dir, i)) = moving
@@ -1061,11 +1074,16 @@ mod tests {
             input.insert("direction".into(), json!(direction));
             input
         };
-        // Without a camera configuration the call fails, but the move is still tracked.
+        // Without a camera configuration every call fails: the move stays tracked,
+        // a failed stop does not clear it, and after shutdown no new move starts.
         s.call(ptz("left")).await;
-        assert_eq!(*s.moving.lock().expect("lock"), Some((dir.clone(), 1)));
+        assert_eq!(*s.moving.lock().await, Some((dir.clone(), 1)));
         s.call(ptz("stop")).await;
-        assert_eq!(*s.moving.lock().expect("lock"), None);
+        assert_eq!(*s.moving.lock().await, Some((dir.clone(), 1)));
+        *s.moving.lock().await = None;
+        s.shutdown.cancel();
+        s.call(ptz("right")).await;
+        assert_eq!(*s.moving.lock().await, None);
     }
 
     #[tokio::test]
