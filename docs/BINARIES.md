@@ -11,7 +11,7 @@
 
 ## First start
 
-Install [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave (only for the Google sign-in). The app draws its own native window with [GPUI](https://gpui.rs): nothing to install on macOS and Windows 10/11. Linux needs xkbcommon, Fontconfig and a Vulkan driver, for example `sudo apt install libxkbcommon-x11-0 libfontconfig1 mesa-vulkan-drivers` on Debian/Ubuntu (22.04 or newer). Without a display the app opens in your browser instead. Have your Google account and Momcozy DE/EU login ready; cameras must already be paired in the Momcozy app.
+Install [VLC](https://www.videolan.org/vlc/) and Chrome, Edge, Chromium or Brave (only for the Google sign-in). The app draws its own native window with [GPUI](https://gpui.rs): nothing to install on macOS and Windows 10/11. Linux needs xkbcommon, Fontconfig and a Vulkan driver, for example `sudo apt install libxkbcommon-x11-0 libfontconfig1 mesa-vulkan-drivers` on Debian/Ubuntu (22.04 or newer); choosing your own APK files needs the XDG desktop portal (`xdg-desktop-portal`, part of every desktop install). Without a display the app opens in your browser instead. Have your Google account and Momcozy DE/EU login ready; cameras must already be paired in the Momcozy app.
 
 **Momcozy sign-in requires an email address and a password set for the Momcozy account. Google or Facebook sign-in is not supported.** The separate Google sign-in is used to download the app from Google Play.
 
