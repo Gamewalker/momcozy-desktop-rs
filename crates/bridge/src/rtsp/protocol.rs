@@ -383,7 +383,7 @@ impl RtspServer {
                 (rtp_ch, rtcp_ch) = (4, 5);
             }
             if is_video {
-                (t.video_rtp_channel, t.video_rtcp_channel) = (rtp_ch, rtcp_ch);
+                (t.video_rtp_channel, t.video_rtcp_channel) = (Some(rtp_ch), rtcp_ch);
                 trace!(
                     "Setup video track - RTP channel: {}, RTCP channel: {}",
                     rtp_ch, rtcp_ch
