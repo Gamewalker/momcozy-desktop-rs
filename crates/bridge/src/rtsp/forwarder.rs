@@ -900,7 +900,11 @@ pub(crate) mod tests {
         let late = send(12, 5900);
         let next = send(13, 6800);
         assert_eq!(frag, first, "fragments of one frame keep their timestamp");
-        assert!(late.wrapping_sub(first) >= 27000, "{}", late.wrapping_sub(first));
+        assert!(
+            late.wrapping_sub(first) >= 27000,
+            "{}",
+            late.wrapping_sub(first)
+        );
         assert_eq!(next.wrapping_sub(late), 900);
     }
 
