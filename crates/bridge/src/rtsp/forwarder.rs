@@ -43,10 +43,20 @@ pub(crate) struct RtpRebase {
     last_seq: u16,
     last_ts: u32,
     last_at: Option<Instant>,
+    last_src_ts: u32,
+    /// Output timestamp and time of the last packet before the reconnect.
+    anchor: Option<(u32, Instant)>,
+    settle_until: Option<Instant>,
 }
+
+/// After a reconnect the camera's first frames arrive early relative to the
+/// rest; anchoring on the first packet alone left video ~1 s behind audio per
+/// reconnect until VLC dropped all audio (timestamp conversion failed).
+const REBASE_SETTLE: Duration = Duration::from_secs(5);
 
 impl RtpRebase {
     fn apply(&mut self, p: &mut Packet, rate: u32) {
+        let now = Instant::now();
         if !self.started {
             self.started = true;
             self.ssrc = p.header.ssrc;
@@ -55,19 +65,35 @@ impl RtpRebase {
                 .last_seq
                 .wrapping_add(1)
                 .wrapping_sub(p.header.sequence_number);
-            let elapsed = self.last_at.map_or(0.0, |t| t.elapsed().as_secs_f64());
-            self.ts_off = self
-                .last_ts
-                .wrapping_add((elapsed * f64::from(rate)) as u32)
-                .wrapping_sub(p.header.timestamp);
+            let at = self.last_at.unwrap_or(now);
+            self.anchor = Some((self.last_ts, at));
+            self.settle_until = Some(now + REBASE_SETTLE);
+            self.ts_off = self.wall_offset(p.header.timestamp, rate, now);
+        } else if self.settle_until.is_some_and(|t| now < t)
+            && p.header.timestamp != self.last_src_ts
+        {
+            // Only forward, and only on a new frame so fragments share a timestamp.
+            let off = self.wall_offset(p.header.timestamp, rate, now);
+            if (off.wrapping_sub(self.ts_off) as i32) > 0 {
+                self.ts_off = off;
+            }
         }
         self.reset = false;
+        self.last_src_ts = p.header.timestamp;
         p.header.ssrc = self.ssrc;
         p.header.sequence_number = p.header.sequence_number.wrapping_add(self.seq_off);
         p.header.timestamp = p.header.timestamp.wrapping_add(self.ts_off);
         self.last_seq = p.header.sequence_number;
         self.last_ts = p.header.timestamp;
-        self.last_at = Some(Instant::now());
+        self.last_at = Some(now);
+    }
+
+    /// Offset that maps `src` to the anchor's timestamp advanced by wall time.
+    fn wall_offset(&self, src: u32, rate: u32, now: Instant) -> u32 {
+        let (ts, at) = self.anchor.unwrap_or((self.last_ts, now));
+        let elapsed = now.saturating_duration_since(at).as_secs_f64();
+        ts.wrapping_add((elapsed * f64::from(rate)) as u32)
+            .wrapping_sub(src)
     }
 }
 
@@ -853,6 +879,29 @@ pub(crate) mod tests {
             next.header.timestamp.wrapping_sub(after.header.timestamp),
             3000
         );
+    }
+
+    #[test]
+    fn late_frames_after_reconnect_do_not_fall_behind_wall_clock() {
+        let (f, c) = tcp_forwarder();
+        lock(&f.state).is_hevc = true;
+        f.play_client("test");
+        let send = |seq, ts| {
+            f.forward_video_packet(&pkt(seq, ts, 7, &[1]));
+            unmarshal_interleaved(&c.take()).header.timestamp
+        };
+        send(1, 0);
+        f.reset_media();
+        lock(&f.state).is_hevc = true;
+        let first = send(10, 5000);
+        let frag = send(11, 5000);
+        std::thread::sleep(Duration::from_millis(300));
+        // The camera's clock says 10 ms passed; 300 ms really did.
+        let late = send(12, 5900);
+        let next = send(13, 6800);
+        assert_eq!(frag, first, "fragments of one frame keep their timestamp");
+        assert!(late.wrapping_sub(first) >= 27000, "{}", late.wrapping_sub(first));
+        assert_eq!(next.wrapping_sub(late), 900);
     }
 
     #[test]
