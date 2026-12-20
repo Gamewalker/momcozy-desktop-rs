@@ -34,7 +34,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Open configured cameras in VLC (no Python required)
+    #[cfg_attr(
+        feature = "gui",
+        doc = "Open configured cameras in VLC (no Python required)"
+    )]
+    #[cfg_attr(not(feature = "gui"), doc = "Serve all configured cameras over RTSP")]
     Desktop {
         /// Private configuration directory
         #[arg(long = "data-dir", default_value_os_t = default_data_dir())]
@@ -294,7 +298,8 @@ fn execute(args: Vec<OsString>) -> bool {
             data_dir,
             no_player,
             seconds,
-        } => desktop::command(&data_dir, no_player, seconds),
+            // Without the GUI there is never a VLC to start.
+        } => desktop::command(&data_dir, no_player || !cfg!(feature = "gui"), seconds),
         #[cfg(feature = "gui")]
         Command::Setup {
             data_dir,

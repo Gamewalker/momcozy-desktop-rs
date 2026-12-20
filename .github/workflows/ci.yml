@@ -31,7 +31,8 @@ jobs:
       # The headless image must start and report a missing configuration.
       - run: |
           docker run --rm momcozy-bridge --version
-          ! docker run --rm momcozy-bridge 2>&1 | tee out.txt
+          if docker run --rm momcozy-bridge desktop > out.txt 2>&1; then exit 1; fi
+          cat out.txt
           grep -q "no cameras configured" out.txt
 
   build:

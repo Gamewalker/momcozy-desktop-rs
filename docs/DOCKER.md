@@ -17,6 +17,7 @@ Copy `cameras.private.json` and the `bridge-N.private.json` files from the deskt
 Inside a container, `127.0.0.1` is the container itself. To reach the streams from the host or the LAN, set in each `bridge-N.private.json`:
 
 ```json
+"audio-format": "copy",
 "listen-host": "0.0.0.0",
 "rtsp-user": "viewer",
 "rtsp-password": "at-least-16-characters"
@@ -48,4 +49,4 @@ Watch with `rtsp://viewer:<password>@<docker-host>:18554/bm04_1` (use RTSP over 
 
 If a camera bridge stops (for example when the session expires), the container exits and the restart policy starts it again. `docker logs` shows startup and errors; each camera's detailed log is `data/runtime/bm04_N/bridge.log`. A session renewed in the desktop app needs the new `bridge-N.private.json` files copied again.
 
-Audio is the camera's original G.711 (`"audio-format": "copy"`); the image has no FFmpeg for `aac`.
+Audio is the camera's original G.711: the image has no FFmpeg for `"audio-format": "aac"`.
