@@ -20,7 +20,7 @@ You need a BM04 already paired in the Momcozy app, your Momcozy DE/EU login, a G
 
 An internet connection is required for camera login and connection setup.
 
-[Setup details](docs/SETUP.md) · [Start and update](docs/BINARIES.md) · [Private state](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Licenses](NOTICE.md)
+[Setup details](docs/SETUP.md) · [Start and update](docs/BINARIES.md) · [Docker](docs/DOCKER.md) · [Private state](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Licenses](NOTICE.md)
 
 ## Build from source
 

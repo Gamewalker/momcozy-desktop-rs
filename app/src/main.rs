@@ -1,15 +1,22 @@
 //! `momcozy-desktop`: setup assistant, VLC viewer and per-camera bridge
 //! (port of `bridge/main.go` and `bridge/cmd/root.go`, desktop commands only).
 // The app runs in its own window; Windows opens no console for it.
-#![cfg_attr(windows, windows_subsystem = "windows")]
+#![cfg_attr(all(windows, feature = "gui"), windows_subsystem = "windows")]
+// Without the GUI the viewer helpers of these modules are unused.
+#[cfg_attr(not(feature = "gui"), allow(dead_code))]
 mod desktop;
+#[cfg(feature = "gui")]
 mod gojson;
+#[cfg_attr(not(feature = "gui"), allow(dead_code))]
 mod platform;
+#[cfg(feature = "gui")]
 mod window;
+#[cfg(feature = "gui")]
 mod wizard;
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
+#[cfg(feature = "gui")]
 use std::io::Read;
 use std::path::PathBuf;
 
@@ -27,7 +34,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Open configured cameras in VLC (no Python required)
+    #[cfg_attr(
+        feature = "gui",
+        doc = "Open configured cameras in VLC (no Python required)"
+    )]
+    #[cfg_attr(not(feature = "gui"), doc = "Serve all configured cameras over RTSP")]
     Desktop {
         /// Private configuration directory
         #[arg(long = "data-dir", default_value_os_t = default_data_dir())]
@@ -40,6 +51,7 @@ enum Command {
         seconds: i64,
     },
     /// Open the local first-time camera setup assistant
+    #[cfg(feature = "gui")]
     Setup {
         /// Private configuration directory
         #[arg(long = "data-dir", default_value_os_t = default_data_dir())]
@@ -62,6 +74,7 @@ enum Command {
         ms: u64,
     },
     /// Private JSON stdin/stdout setup helper used by the assistant
+    #[cfg(feature = "gui")]
     #[command(name = "setup-helper", hide = true)]
     SetupHelper {
         #[arg(long = "self-test")]
@@ -236,6 +249,7 @@ fn ptz(config: &std::path::Path, direction: &str, ms: u64) -> bool {
     run().map_err(|e| println!("{e}")).is_ok()
 }
 
+#[cfg(feature = "gui")]
 fn setup_helper(self_test: bool) -> bool {
     if self_test {
         let result = run_helper_request(serde_json::json!({"command": "selfTest"}));
@@ -254,10 +268,12 @@ fn setup_helper(self_test: bool) -> bool {
     true
 }
 
+#[cfg(feature = "gui")]
 fn generic_helper_failure() -> serde_json::Value {
     serde_json::json!({"ok": false, "error": "setup_failed", "message": "Setup could not complete. Check the supplied files and USB connection."})
 }
 
+#[cfg(feature = "gui")]
 fn run_helper_request(request: serde_json::Value) -> serde_json::Value {
     std::panic::catch_unwind(|| momcozy_setup::handle_json(request))
         .unwrap_or_else(|_| generic_helper_failure())
@@ -282,7 +298,9 @@ fn execute(args: Vec<OsString>) -> bool {
             data_dir,
             no_player,
             seconds,
-        } => desktop::command(&data_dir, no_player, seconds),
+            // Without the GUI there is never a VLC to start.
+        } => desktop::command(&data_dir, no_player || !cfg!(feature = "gui"), seconds),
+        #[cfg(feature = "gui")]
         Command::Setup {
             data_dir,
             no_browser,
@@ -293,6 +311,7 @@ fn execute(args: Vec<OsString>) -> bool {
             direction,
             ms,
         } => ptz(&config, &direction, ms),
+        #[cfg(feature = "gui")]
         Command::SetupHelper { self_test } => setup_helper(self_test),
     }
 }
@@ -325,7 +344,10 @@ fn main() {
     #[cfg(windows)]
     attach_parent_console(&args);
     if args.len() == 1 {
+        #[cfg(feature = "gui")]
         args.push("setup".into());
+        #[cfg(not(feature = "gui"))]
+        args.extend(["desktop".into(), "--no-player".into()]);
     }
     expand_config_argument(&mut args);
     if !execute(args) {
@@ -337,6 +359,7 @@ fn main() {
 mod tests {
     use super::*;
 
+    #[cfg(feature = "gui")]
     #[test]
     fn first_run_preserves_existing_configurations() {
         let dir = tempfile::tempdir().expect("tempdir");
