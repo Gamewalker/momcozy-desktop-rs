@@ -1,0 +1,6 @@
+target
+.git
+**/*.private.json
+**/*.apk
+**/*.log
+.env
